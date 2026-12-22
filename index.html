@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="./style.css?v=202612230100">
+</head>
+<body>
+<main>
+  <p class="eyebrow">研究方法</p>
+  <h1>學術研究工具箱</h1>
+  <p class="lede">先寫下暫定的研究問題，讀過文獻後再確認或修正。依照五個步驟進行。</p>
+  <div class="resume row" id="resume" hidden><p id="resumeText"></p><a class="btn main" href="./topic/">繼續上次進度</a></div>
+  <ol class="steps">
+    <li><span class="no">1</span><h2>選題</h2><a class="tool" href="./topic/"><strong>寫出暫定的研究問題</strong><span>回答 5 題選擇題，再由 AI 補問。</span><em id="st1">未開始</em></a></li>
+    <li class="soon"><span class="no">2</span><h2>關鍵字</h2><div class="tool"><strong>產生檢索字串</strong><span>用研究問題找出中英文關鍵字。</span><em>準備中</em></div></li>
+    <li class="soon"><span class="no">3</span><h2>文獻與 Zotero</h2><div class="tool"><strong>搜尋、挑選、存入 Zotero</strong><span>判斷哪些文獻要留下，並用 Zotero 管理。</span><em>準備中</em></div></li>
+    <li class="soon"><span class="no">4</span><h2>文獻比較表</h2><div class="tool"><strong>整理每篇文獻</strong><span>先自己整理，再和 NotebookLM 的結果比對。</span><em>準備中</em></div></li>
+    <li class="soon"><span class="no">5</span><h2>文獻結論</h2><div class="tool"><strong>確認研究問題</strong><span>判斷問題是否已被回答，再定稿或回到選題。</span><em>準備中</em></div></li>
+  </ol>
+  <section class="files" aria-label="進度檔">
+    <p>進度只存在這台電腦的瀏覽器。換電腦或使用共用電腦時，請下載進度檔；離開共用電腦前請清除進度。</p>
+    <div class="row">
+      <button type="button" id="dl">下載進度檔</button>
+      <button type="button" id="up">讀取進度檔</button><input type="file" id="file" accept=".json,application/json" hidden>
+      <button type="button" id="clr">清除進度</button>
+    </div>
+    <p class="err" id="msg" aria-live="polite"></p>
+  </section>
+  <footer>本網站不會上傳您的資料，也不直接使用 AI；需要 AI 的步驟，由網站產生 Prompt，再由您貼到自己的 AI 對話中。</footer>
+</main>
+<script src="./core.js?v=202612230100"></script>
+<script>
+const $ = id => document.getElementById(id);
+const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
+function show() {
+  const t = AR.load().topic || {}, n = (t.ans || []).filter(a => a && a.done).length;
+  const s = t.done ? "已完成" : t.qs ? `已答 ${n}／5 題` : t.topic ? "進行中" : "未開始";
+  $("st1").textContent = s; $("resume").hidden = s === "未開始";
+  $("resumeText").textContent = t.done && t.result ? "暫定的研究問題：" + t.result.rq : "第1步 選題：" + s;
+}
+$("dl").onclick = () => { if (!Object.keys(AR.load()).length) return say("目前還沒有進度可以下載。"); AR.download(); say("已下載進度檔。", true); };
+$("up").onclick = () => $("file").click();
+$("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const ok = await AR.read(f); show(); say(ok ? "已讀取進度。" : "這不是學術研究工具箱的進度檔。", ok); };
+let armed = 0;
+$("clr").onclick = () => {
+  if (!armed) { armed = setTimeout(() => { armed = 0; $("clr").textContent = "清除進度"; }, 6000); $("clr").textContent = "確定清除？再按一次"; return say("清除後無法復原，需要保留請先下載進度檔。"); }
+  clearTimeout(armed); armed = 0; $("clr").textContent = "清除進度"; AR.clear(); show(); say("已清除進度。", true);
+};
+show(); window.addEventListener("pageshow", show);
+</script>
+<script src="./newver.js"></script>
+</body>
+</html>
