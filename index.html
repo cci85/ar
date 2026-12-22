@@ -6,7 +6,7 @@
 <title>學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css?v=202612230115">
+<link rel="stylesheet" href="./style.css?v=202612230140">
 </head>
 <body>
 <main>
@@ -21,6 +21,10 @@
     <li class="soon"><span class="no">4</span><h2>文獻比較表</h2><div class="tool"><strong>整理每篇文獻</strong><span>先自己整理，再和 NotebookLM 的結果比對。</span><em>準備中</em></div></li>
     <li class="soon"><span class="no">5</span><h2>文獻結論</h2><div class="tool"><strong>確認研究問題</strong><span>判斷問題是否已被回答，再定稿或回到選題。</span><em>準備中</em></div></li>
   </ol>
+  <section class="extra">
+    <h2>隨時可用</h2>
+    <a class="tool" href="./diagram/"><strong>研究架構圖</strong><span>填入變數名稱，自動畫好，可複製或下載圖片。</span></a>
+  </section>
   <section class="files" aria-label="進度檔">
     <p>進度只存在這台電腦的瀏覽器。換電腦或使用共用電腦時，請下載進度檔；離開共用電腦前請清除進度。</p>
     <div class="row">
@@ -32,7 +36,7 @@
   </section>
   <footer>本網站不會上傳您的資料，也不直接使用 AI；需要 AI 的步驟，由網站產生 Prompt，再由您貼到自己的 AI 對話中。</footer>
 </main>
-<script src="./core.js?v=202612230115"></script>
+<script src="./core.js?v=202612230140"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };

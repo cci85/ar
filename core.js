@@ -54,9 +54,9 @@ const AR = (() => {
   }
   // 補問後的結果：同一項出現多次時取最後一次（學生可能貼上整段對話）
   function parseResult(raw) {
-    const txt = clean(raw), out = {}, KEYS = { "研究情境": "ctx", "研究問題": "rq", "研究問題（英文）": "rqEn", "依變數": "dv", "值得做的理由": "why" };
-    const re = /(研究情境|研究問題\s*[（(]\s*英文\s*[)）]|研究問題|依變數|值得做的理由)\s*[：:]/g, hits = []; let m;
-    while ((m = re.exec(txt))) hits.push({ k: KEYS[/英文/.test(m[1]) ? "研究問題（英文）" : m[1]], a: m.index, b: re.lastIndex });
+    const txt = clean(raw), out = {}, KEYS = { "研究情境": "ctx", "研究問題": "rq", "研究問題（英文）": "rqEn", "依變數": "dv", "值得做的理由": "why", "問題類型": "type", "自變數": "X", "中介變數": "Me", "調節變數": "Mo", "群體1": "G1", "群體2": "G2" };
+    const re = /(研究情境|研究問題\s*[（(]\s*英文\s*[)）]|研究問題|依變數|值得做的理由|問題類型|自變數|中介變數|調節變數|群體\s*[12])\s*[：:]/g, hits = []; let m;
+    while ((m = re.exec(txt))) hits.push({ k: KEYS[/英文/.test(m[1]) ? "研究問題（英文）" : m[1].replace(/\s/g, "")], a: m.index, b: re.lastIndex });
     hits.forEach((h, i) => {
       const v = txt.slice(h.b, hits[i + 1] ? hits[i + 1].a : txt.length).trim().split("\n")[0].replace(/[\s\-*•]+$/, "").trim();
       if (v && !/^[…\.]+$/.test(v)) out[h.k] = v;

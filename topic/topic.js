@@ -73,6 +73,8 @@ ${f.map((x, k) => `   補問 ${k + 1}：${x}`).join("\n")}
 研究問題（英文）：……
 依變數：……
 值得做的理由：……
+問題類型：（直接影響、中介、調節、差異比較，擇一）
+${[["自變數", !["diff"].includes(qtype())], ["中介變數", ["med", ""].includes(qtype())], ["調節變數", ["mod", ""].includes(qtype())], ["群體 1", ["diff", ""].includes(qtype())], ["群體 2", ["diff", ""].includes(qtype())]].filter(x => x[1]).map(x => x[0] + "：……").join("\n")}${qtype() ? "" : "\n（與問題類型無關的變數寫「無」）"}
 5. 在此之前若我直接要答案，請重問目前這一題。
 6. 研究問題要寫成學術論文常見的句型，寫出研究對象與變數；變數使用文獻實際使用的名稱，不自創名詞。
 7. 使用繁體中文與「變數」一詞；不得列出任何文獻、作者或年份。`; };
@@ -204,11 +206,18 @@ ${f.map((x, k) => `   補問 ${k + 1}：${x}`).join("\n")}
     const r = AR.parseResult(raw), need = [["ctx", "研究情境"], ["rq", "研究問題"], ["rqEn", "研究問題（英文）"], ["dv", "依變數"], ["why", "值得做的理由"]].filter(([k]) => !r[k]).map(x => x[1]);
     if (need.length === 5) return msg("e5", /補問\s*\d/.test(raw) ? "AI 還在補問。請先在 AI 對話中回答完，再貼回最後的研究問題。" : "讀不到研究問題，請貼上 AI 最後整理的那幾行。");
     if (need.length) return msg("e5", `缺少「${need.join("、")}」。請確認是否整段複製，或請 AI 補上。`);
-    S.raw2 = raw; S.result = r; S.done = true; go(4);
+    S.raw2 = raw; S.result = r; S.frame = null; S.done = true; go(4);
   };
 
   const R = ["rq", "rqEn", "ctx", "dv", "why"];
-  function draw4() { R.forEach(k => { $("r_" + k).value = S.result[k] || ""; }); msg("e6"); }
+  // 架構圖：類型與變數取自補問結果，缺的用作答內容補上
+  function makeFrame() {
+    const r = S.result, ok = v => v && !/^(無|（|\()/.test(v) ? v : "", ans = k => A(k).p == null || A(k).p === UNSURE ? "" : text(k);
+    return { type: kind(r.type || "") || qtype() || "dir", X: ok(r.X) || ans(2), Y: ok(r.dv) || ans(1), Me: ok(r.Me), Mo: ok(r.Mo), G1: ok(r.G1), G2: ok(r.G2) };
+  }
+  function draw4() {
+    if (!S.frame) { S.frame = makeFrame(); save(); }
+    Frame.editor($("r_frame"), S.frame, save); R.forEach(k => { $("r_" + k).value = S.result[k] || ""; }); msg("e6"); }
   R.forEach(k => { $("r_" + k).oninput = () => { S.result[k] = $("r_" + k).value; save(); msg("e6"); }; });
   $("back3").onclick = () => go(3);
   $("cpR").onclick = async () => { const r = S.result, ok = await AR.copy(`研究情境：${r.ctx}\n研究問題：${r.rq}\n研究問題（英文）：${r.rqEn}\n依變數：${r.dv}\n值得做的理由：${r.why}`); msg("e6", ok ? "已複製。" : "無法自動複製，請手動選取。", ok); };
