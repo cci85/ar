@@ -6,7 +6,7 @@
 <title>學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css?v=202612230100">
+<link rel="stylesheet" href="./style.css?v=202612230115">
 </head>
 <body>
 <main>
@@ -15,7 +15,7 @@
   <p class="lede">先寫下暫定的研究問題，讀過文獻後再確認或修正。依照五個步驟進行。</p>
   <div class="resume row" id="resume" hidden><p id="resumeText"></p><a class="btn main" href="./topic/">繼續上次進度</a></div>
   <ol class="steps">
-    <li><span class="no">1</span><h2>選題</h2><a class="tool" href="./topic/"><strong>寫出暫定的研究問題</strong><span>回答 5 題選擇題，再由 AI 補問。</span><em id="st1">未開始</em></a></li>
+    <li><span class="no">1</span><h2>選題</h2><a class="tool" href="./topic/"><strong>寫出暫定的研究問題</strong><span>認識研究架構，回答 5 題選擇題，再由 AI 補問。</span><em id="st1">未開始</em></a></li>
     <li class="soon"><span class="no">2</span><h2>關鍵字</h2><div class="tool"><strong>產生檢索字串</strong><span>用研究問題找出中英文關鍵字。</span><em>準備中</em></div></li>
     <li class="soon"><span class="no">3</span><h2>文獻與 Zotero</h2><div class="tool"><strong>搜尋、挑選、存入 Zotero</strong><span>判斷哪些文獻要留下，並用 Zotero 管理。</span><em>準備中</em></div></li>
     <li class="soon"><span class="no">4</span><h2>文獻比較表</h2><div class="tool"><strong>整理每篇文獻</strong><span>先自己整理，再和 NotebookLM 的結果比對。</span><em>準備中</em></div></li>
@@ -32,13 +32,13 @@
   </section>
   <footer>本網站不會上傳您的資料，也不直接使用 AI；需要 AI 的步驟，由網站產生 Prompt，再由您貼到自己的 AI 對話中。</footer>
 </main>
-<script src="./core.js?v=202612230100"></script>
+<script src="./core.js?v=202612230115"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
 function show() {
   const t = AR.load().topic || {}, n = (t.ans || []).filter(a => a && a.done).length;
-  const s = t.done ? "已完成" : t.qs ? `已答 ${n}／5 題` : t.topic ? "進行中" : "未開始";
+  const s = t.done ? "已完成" : t.qs ? `已答 ${n}／5 題` : t.topic || t.intro ? "進行中" : "未開始";
   $("st1").textContent = s; $("resume").hidden = s === "未開始";
   $("resumeText").textContent = t.done && t.result ? "暫定的研究問題：" + t.result.rq : "第1步 選題：" + s;
 }

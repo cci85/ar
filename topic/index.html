@@ -6,15 +6,32 @@
 <title>第1步 選題｜學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=202612230100">
+<link rel="stylesheet" href="../style.css?v=202612230115">
 </head>
 <body>
 <nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
 <main class="narrow">
   <h1>第1步　選題</h1>
-  <ol class="stages" id="stages"><li>1 出題</li><li>2 作答</li><li>3 補問</li><li>4 研究問題</li></ol>
+  <ol class="stages" id="stages"><li>1 認識架構</li><li>2 出題</li><li>3 作答</li><li>4 補問</li><li>5 研究問題</li></ol>
 
   <section class="card" data-stage="0">
+    <h2 tabindex="-1">認識研究架構</h2>
+    <p>研究問題是在問變數之間的關係。先認識四種變數，等一下作答會用到。</p>
+    <dl class="terms">
+      <div><dt>X　自變數</dt><dd>影響別人的因素，例如網紅的來源可信度。</dd></div>
+      <div><dt>Y　依變數</dt><dd>最想解釋的結果，例如購買意願。</dd></div>
+      <div><dt>Me　中介變數</dt><dd>X 透過它影響 Y，回答「為什麼會影響」。</dd></div>
+      <div><dt>Mo　調節變數</dt><dd>改變 X 對 Y 的影響強弱，回答「什麼時候影響較大」。</dd></div>
+    </dl>
+    <h3>四種常見的研究架構</h3>
+    <div class="frames" id="frames"></div>
+    <h3>小測驗：答對 2 題就可以開始</h3>
+    <div id="mini"></div>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="go0">開始選題</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
     <h2 tabindex="-1">請 AI 出 5 題選擇題</h2>
     <label class="fld" for="topic">我感興趣的主題</label>
     <input type="text" id="topic" placeholder="例如：網紅行銷" autocomplete="off">
@@ -26,11 +43,11 @@
     <h3><label for="paste1">③ 把 AI 的整段回覆貼回來</label></h3>
     <textarea id="paste1" placeholder="第1題：…"></textarea>
     <p class="err" id="e2" aria-live="polite"></p>
-    <div class="row between"><span></span><button type="button" class="main" id="go1">開始作答</button></div>
+    <div class="row between"><button type="button" id="back1">看研究架構</button><button type="button" class="main" id="go1">開始作答</button></div>
     <details><summary>查看 Prompt</summary><pre id="pre1"></pre></details>
   </section>
 
-  <div data-stage="1" hidden>
+  <div data-stage="2" hidden>
     <section class="card">
       <fieldset>
         <legend><p class="count" id="qn"></p><p class="ask" id="qt" tabindex="-1"></p></legend>
@@ -46,7 +63,7 @@
     <div class="live"><p class="soft">我的研究問題</p><p class="q" id="live"></p></div>
   </div>
 
-  <section class="card" data-stage="2" hidden>
+  <section class="card" data-stage="3" hidden>
     <h2 tabindex="-1">把作答交給 AI 補問</h2>
     <ul class="review" id="review"></ul>
     <h3>① 複製 Prompt</h3>
@@ -62,7 +79,7 @@
     <details><summary>查看 Prompt</summary><pre id="pre2"></pre></details>
   </section>
 
-  <section class="card" data-stage="3" hidden>
+  <section class="card" data-stage="4" hidden>
     <h2 tabindex="-1">我暫定的研究問題</h2>
     <p class="soft">可以直接修改，會自動儲存。讀過文獻後，在第5步再確認自變數與研究問題。</p>
     <label class="fld" for="r_rq">研究問題</label><textarea class="short" id="r_rq"></textarea>
@@ -74,8 +91,8 @@
     <div class="row between"><button type="button" id="back3">回到補問</button><span class="row"><button type="button" id="cpR">複製結果</button><a class="btn main" href="../">回首頁</a></span></div>
   </section>
 </main>
-<script src="../core.js?v=202612230100"></script>
-<script src="./topic.js?v=202612230100"></script>
+<script src="../core.js?v=202612230115"></script>
+<script src="./topic.js?v=202612230115"></script>
 <script src="../newver.js"></script>
 </body>
 </html>
