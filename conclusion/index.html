@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第5步 文獻結論｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612231140">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>第5步　文獻結論</h1>
+  <ol class="stages four" id="stages"><li>1 自己判斷</li><li>2 NotebookLM</li><li>3 對照</li><li>4 確認研究問題</li></ol>
+  <section class="card" id="need" hidden><h2>需要先有文獻比較表</h2><p>請先完成第4步，再來下結論。</p><a class="btn main" href="../compare/">回到第4步</a></section>
+  <div id="app">
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">先寫下自己的判斷</h2>
+    <p class="live"><span class="soft">我的研究問題</span><br><b class="rqNow"></b></p>
+    <details class="learn"><summary>查看文獻比較表</summary><div class="scroll" id="tb" tabindex="0" role="region" aria-label="文獻比較表"></div></details>
+    <label class="fld" for="agree">共識：哪些結果，多篇文獻都一樣？</label><textarea class="short" id="agree"></textarea>
+    <label class="fld" for="conf">矛盾：哪些結果不一樣？可能的原因是什麼？</label><textarea class="short" id="conf" placeholder="沒有的話，寫「沒有看到」"></textarea>
+    <label class="fld" for="gap">不足：還有什麼沒有人研究？</label><textarea class="short" id="gap"></textarea>
+    <div id="ansBox"></div>
+    <label class="fld" for="why">為什麼這樣判斷？寫一句話就好</label><input type="text" id="why" autocomplete="off">
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x0">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">請 NotebookLM 回到原文查證</h2>
+    <h3>① 複製 Prompt</h3>
+    <button type="button" class="main" id="cp">複製 Prompt</button>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <h3>② 貼到第4步用的同一個 NotebookLM 對話</h3><p class="soft">開啟：<a href="https://notebooklm.google.com/" target="_blank" rel="noopener">NotebookLM</a></p>
+    <h3><label for="paste">③ 把整段回覆貼回來</label></h3>
+    <textarea id="paste" placeholder="一、已知：…"></textarea>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">回到自己的判斷</button><button type="button" class="main" id="x1">對照兩邊的判斷</button></div>
+    <details><summary>查看 Prompt</summary><pre id="pre"></pre></details>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1">對照兩邊的判斷</h2>
+    <div id="vs"></div>
+    <label class="fld" for="reflect">對照之後，我的想法有什麼改變？寫一句話就好</label><input type="text" id="reflect" autocomplete="off" placeholder="例如：我漏看了產品類型的差異">
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">確認研究問題</button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">確認研究問題</h2>
+    <div id="decBox"></div>
+    <div id="sugBox" hidden><h3>文獻中值得追問的問題</h3><ul class="review" id="sug"></ul></div>
+    <label class="fld" for="rq">研究問題</label><textarea class="short" id="rq"></textarea>
+    <label class="fld" for="based">這個問題值得做，根據哪些文獻？</label><textarea class="short" id="based" placeholder="例如：Lou（2019）只研究平價產品，還不知道高價產品是否相同。"></textarea>
+    <h3>研究架構圖</h3>
+    <div id="frame"></div>
+    <p class="err" id="e4" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+    <p class="soft">想從頭換一個方向，可以<a href="../topic/">回到第1步重新選題</a>。</p>
+  </section>
+  </div>
+</main>
+<script src="../core.js?v=202612231140"></script>
+<script src="../frame.js?v=202612231140"></script>
+<script src="../docx-report.js?v=202612231140"></script>
+<script src="../record.js?v=202612231140"></script>
+<script src="./conclusion.js?v=202612231140"></script>
+<script src="../newver.js"></script>
+</body>
+</html>

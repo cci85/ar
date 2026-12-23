@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4步 文獻比較表｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612231140">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>第4步　文獻比較表</h1>
+  <ol class="stages four" id="stages"><li>1 自己整理</li><li>2 NotebookLM</li><li>3 核對</li><li>4 比較表</li></ol>
+  <section class="card" id="need" hidden><h2>需要先有文獻</h2><p>第4步要比較文獻，請先在第3步留下至少 2 篇。</p><a class="btn main" href="../literature/">回到第3步</a></section>
+  <div id="app">
+  <section class="card" data-stage="0">
+    <p class="count" id="mn"></p>
+    <h2 tabindex="-1">自己先整理 2 篇文獻</h2>
+    <p class="soft">打開文獻，自己找答案，用自己的話寫，先不要問 AI。</p>
+    <label class="fld" for="pick">選擇文獻</label><select id="pick"></select>
+    <div id="mf"></div>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="mp">上一篇</button><button type="button" class="main" id="mx"></button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">請 NotebookLM 整理全部文獻</h2>
+    <h3>① 把留下的文獻 PDF 上傳到 NotebookLM</h3>
+    <p class="soft" id="upl"></p><p class="soft">開啟：<a href="https://notebooklm.google.com/" target="_blank" rel="noopener">NotebookLM</a></p>
+    <h3>② 複製 Prompt，貼到 NotebookLM</h3>
+    <button type="button" class="main" id="cp">複製 Prompt</button>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <h3><label for="paste">③ 把整段回覆貼回來</label></h3>
+    <textarea id="paste" placeholder="第一作者（年份）；研究對象；自變數；…"></textarea>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">回到自己整理</button><button type="button" class="main" id="x1">開始核對</button></div>
+    <details><summary>查看 Prompt</summary><pre id="pre"></pre></details>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <p class="count" id="cn"></p>
+    <h2 tabindex="-1" id="ct"></h2>
+    <p class="soft">兩邊不一樣時，回原文確認，再選哪一個正確。</p>
+    <div id="rowPick"></div>
+    <div id="cf"></div>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="cb">上一步</button><button type="button" class="main" id="cx"></button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">我的文獻比較表</h2>
+    <p class="note" id="vnote"></p>
+    <div class="scroll" id="tb" tabindex="0" role="region" aria-label="文獻比較表"></div>
+    <h3>怎麼看這張表</h3>
+    <ul class="do"><li><b>共識：</b>由上往下看「主要發現」，哪些結果一樣？</li><li><b>矛盾：</b>哪些結果相反？對照「研究對象」，看看可能的原因。</li><li><b>不足：</b>哪些變數關係、中介或調節變數還沒有人研究？</li></ul>
+    <p class="err" id="e4" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">回到核對</button><span class="row"><button type="button" id="cpT">複製表格</button><button type="button" class="main" id="done">下一步：文獻結論</button></span></div>
+  </section>
+  </div>
+</main>
+<script src="../core.js?v=202612231140"></script>
+<script src="./compare.js?v=202612231140"></script>
+<script src="../newver.js"></script>
+</body>
+</html>

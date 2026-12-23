@@ -74,7 +74,7 @@
     const n = kept(), z = S.items.filter(i => i.keep === 0 && !i.z).length;
     if (n < 2) return msg("e2", `目前留下 ${n} 篇。第4步要比較文獻，至少需要 2 篇。`);
     if (z) return msg("e2", `還有 ${z} 篇留下的文獻沒有勾選「已存進 Zotero」。`);
-    S.done = true; save(); location.href = "../";
+    S.done = true; save(); location.href = "../compare/";
   };
   go(S.stage ? 1 : 0, true);
 })();

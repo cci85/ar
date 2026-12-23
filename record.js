@@ -1,0 +1,27 @@
+// Word 研究紀錄：把各步驟的結果整理成一份 .docx（用 docx-report.js 產生檔案）
+const Record = (() => {
+  const L = "ABCDEF", t = s => String(s == null ? "" : s).trim();
+  async function build(d) {
+    const B = [], T = {}, F = {}; let nt = 0, nf = 0;
+    const h = x => B.push({ t: "h1", x }), p = (...a) => a.forEach(x => t(x).split("\n").map(t).filter(Boolean).forEach(y => B.push({ t: "p", x: y }))), kv = (k, v) => t(v) && p(k + "：" + t(v));
+    const tab = (cap, H, R) => { T[++nt] = { cap: `表${nt}　${cap}`, html: AR.tableHtml(H, R) }; B.push({ t: "table", n: nt }); };
+    const fig = async (st, cap) => { if (!st || Frame.NEED[st.type].some(k => !t(st[k]))) return; const s = Frame.svg(st), b = await Frame.png(st); F[++nf] = { png: new Uint8Array(await b.arrayBuffer()), w: s.w, h: s.h, cap: `圖${nf}　${cap}` }; B.push({ t: "fig", n: nf }); };
+    const S = d.topic || {}, r = S.result || {}, k = d.keywords || {}, l = d.lit || {}, m = d.cmp || {}, c = d.conc || {};
+    B.push({ t: "h0", x: "研究紀錄" }); p("姓名：　　　　　　　　學號：");
+    if (c.done) { h("（一）確認後的研究問題"); p(c.rq); kv("決定", ["維持原本的問題", "修改原本的問題", "改做新的問題"][c.dec]); kv("根據的文獻", c.based); await fig(c.frame, "研究架構圖"); }
+    const no = n => `（${"一二三四五六"[n - (c.done ? 0 : 1)]}）`;
+    h(no(1) + "選題"); kv("感興趣的主題", S.topic);
+    if (S.qs && S.ans) tab("選題的作答與理由", ["題目", "我的選擇", "理由"], S.qs.map((q, i) => { const a = S.ans[i] || {}; return [q.q, a.p === 4 ? "我不確定" : a.p === 5 ? a.own : a.p == null ? "" : `${L[a.p]} ${q.opts[a.p].t}`, a.why]; }));
+    kv("暫定的研究問題", r.rq); kv("研究問題（英文）", r.rqEn); kv("研究情境", r.ctx); kv("值得做的理由", r.why); if (!c.done) await fig(S.frame, "暫定的研究架構圖");
+    if (k.res) { h(no(2) + "關鍵字"); kv("英文關鍵字", k.res.en); kv("中文關鍵字", k.res.zh); kv("Google Scholar 檢索字串", k.res.gs); kv("加上自變數的檢索字串", k.res.gsx); kv("中文資料庫", k.res.db); if ((l.kws || []).length) kv("搜尋時發現的關鍵字", l.kws.join("；")); }
+    if ((l.items || []).length) { h(no(3) + "文獻的挑選"); tab("文獻清單", ["文獻", "篇名", "決定", "理由"], l.items.slice().sort((a, b) => a.keep - b.keep || a.au.localeCompare(b.au)).map(x => [`${x.au}（${x.yr}）`, x.ti, ["留下", "待確認", "不要"][x.keep], x.wy])); }
+    if (m.done && m.rows) { h(no(4) + "文獻比較表"); p(`共 ${m.rows.length} 篇，其中 ${m.rows.filter(x => x.ok).length} 篇由我先自行整理，再與 NotebookLM 的結果核對：${m.rows.filter(x => x.ok).map(x => x.ref).join("、")}。`); tab("文獻比較表", AR.COLS.map(x => x[1]), m.rows.map(x => AR.COLS.map(([f]) => x[f]))); }
+    if (c.mine && c.res) { const a = c.mine, z = ["已經被充分回答", "還沒有被充分回答"]; h(no(5) + "文獻結論"); tab("我的判斷與 NotebookLM 的查證", ["項目", "我的判斷", "NotebookLM"], [["共識", a.agree, c.res.known], ["矛盾與不足", `${a.conf} ${a.gap}`, c.res.open], ["是否已被回答", `${z[a.ans]}。${a.why}`, `${z[c.res.ans]}。${c.res.why}`]]); kv("對照之後的改變", c.reflect); }
+    return DocxReport.docx(B, T, F);
+  }
+  async function download() {
+    const b = await build(AR.load()), a = document.createElement("a"), d = new Date(), z = n => String(n).padStart(2, "0");
+    a.href = URL.createObjectURL(b); a.download = `研究紀錄_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}.docx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  return { download };
+})();

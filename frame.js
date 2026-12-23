@@ -81,5 +81,5 @@ const Frame = (() => {
     const dl = el("button", { type: "button", onclick: async () => { if (!ready()) return; try { const a = el("a", { href: URL.createObjectURL(await png(st)), download: "研究架構圖.png" }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say("已下載圖片。", true); } catch (e) { say("無法產生圖片，請換一個瀏覽器再試。"); } } }, "下載圖片");
     box.replaceChildren(choices("研究架構的類型", "t", TYPES, () => st.type, v => { st.type = v; }), fields, extra, view, el("div", { className: "row" }, cp, dl), msg); draw();
   }
-  return { editor, svg, NEED, TYPES };
+  return { editor, svg, png, describe, NEED, TYPES };
 })();
