@@ -63,5 +63,18 @@ const AR = (() => {
     });
     return out;
   }
-  return { load, save, clear, download, read, copy, parseQuiz, parseResult };
+  // 第2步關鍵字：以【名稱】分項，有沒有換行都能讀
+  function parseKw(raw) {
+    const txt = clean(raw).replace(/[“”]/g, '"'), out = {}, KEYS = [[/^英文關鍵字/, "en"], [/^中文關鍵字/, "zh"], [/^Google\s*Scholar\s*Labs/i, "labs"], [/^Google\s*Scholar\s*加/i, "gsx"], [/^Google\s*Scholar/i, "gs"], [/^中文資料庫/, "db"]];
+    if (/只輸出以下各行/.test(txt)) return { isPrompt: true };
+    const hits = [...txt.matchAll(/【([^】]+)】/g)];
+    hits.forEach((h, i) => { const f = KEYS.find(x => x[0].test(h[1].trim())); if (!f) return;
+      const v = txt.slice(h.index + h[0].length, hits[i + 1] ? hits[i + 1].index : txt.length).trim().split(/\n\s*\n/)[0].replace(/\s*\n\s*/g, " ").replace(/^[：:\s]+|[\s\-*•#]+$/g, ""); if (v && !/^…+$/.test(v)) out[f[1]] = v; });
+    return out;
+  }
+  function aiLinks(p) {
+    p.append("開啟：");
+    [["ChatGPT", "https://chatgpt.com/"], ["Gemini", "https://gemini.google.com/app"], ["Claude", "https://claude.ai/new"]].forEach(([n, u], i) => { const a = Object.assign(document.createElement("a"), { href: u, target: "_blank", rel: "noopener", textContent: n }); if (i) p.append("、"); p.append(a); });
+  }
+  return { parseKw, aiLinks, load, save, clear, download, read, copy, parseQuiz, parseResult };
 })();

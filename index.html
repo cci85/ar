@@ -6,18 +6,18 @@
 <title>學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css?v=202612230140">
+<link rel="stylesheet" href="./style.css?v=202612231030">
 </head>
 <body>
 <main>
   <p class="eyebrow">研究方法</p>
   <h1>學術研究工具箱</h1>
   <p class="lede">先寫下暫定的研究問題，讀過文獻後再確認或修正。依照五個步驟進行。</p>
-  <div class="resume row" id="resume" hidden><p id="resumeText"></p><a class="btn main" href="./topic/">繼續上次進度</a></div>
+  <div class="resume row" id="resume" hidden><p id="resumeText"></p><a class="btn main" id="resumeGo" href="./topic/">繼續上次進度</a></div>
   <ol class="steps">
     <li><span class="no">1</span><h2>選題</h2><a class="tool" href="./topic/"><strong>寫出暫定的研究問題</strong><span>認識研究架構，回答 5 題選擇題，再由 AI 補問。</span><em id="st1">未開始</em></a></li>
-    <li class="soon"><span class="no">2</span><h2>關鍵字</h2><div class="tool"><strong>產生檢索字串</strong><span>用研究問題找出中英文關鍵字。</span><em>準備中</em></div></li>
-    <li class="soon"><span class="no">3</span><h2>文獻與 Zotero</h2><div class="tool"><strong>搜尋、挑選、存入 Zotero</strong><span>判斷哪些文獻要留下，並用 Zotero 管理。</span><em>準備中</em></div></li>
+    <li><span class="no">2</span><h2>關鍵字</h2><a class="tool" href="./keywords/"><strong>產生檢索字串</strong><span>用研究問題找出中英文關鍵字，並試著搜尋。</span><em id="st2">未開始</em></a></li>
+    <li><span class="no">3</span><h2>文獻與 Zotero</h2><a class="tool" href="./literature/"><strong>搜尋、挑選、存入 Zotero</strong><span>學會用 Zotero，並判斷哪些文獻要留下。</span><em id="st3">未開始</em></a></li>
     <li class="soon"><span class="no">4</span><h2>文獻比較表</h2><div class="tool"><strong>整理每篇文獻</strong><span>先自己整理，再和 NotebookLM 的結果比對。</span><em>準備中</em></div></li>
     <li class="soon"><span class="no">5</span><h2>文獻結論</h2><div class="tool"><strong>確認研究問題</strong><span>判斷問題是否已被回答，再定稿或回到選題。</span><em>準備中</em></div></li>
   </ol>
@@ -36,15 +36,20 @@
   </section>
   <footer>本網站不會上傳您的資料，也不直接使用 AI；需要 AI 的步驟，由網站產生 Prompt，再由您貼到自己的 AI 對話中。</footer>
 </main>
-<script src="./core.js?v=202612230140"></script>
+<script src="./core.js?v=202612231030"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
 function show() {
   const t = AR.load().topic || {}, n = (t.ans || []).filter(a => a && a.done).length;
   const s = t.done ? "已完成" : t.qs ? `已答 ${n}／5 題` : t.topic || t.intro ? "進行中" : "未開始";
-  $("st1").textContent = s; $("resume").hidden = s === "未開始";
-  $("resumeText").textContent = t.done && t.result ? "暫定的研究問題：" + t.result.rq : "第1步 選題：" + s;
+  const d = AR.load(), k = d.keywords || {}, l = d.lit || {}, kept = (l.items || []).filter(x => x.keep === 0).length;
+  const s2 = k.done ? "已完成" : k.res || k.raw ? "進行中" : "未開始", s3 = l.done ? "已完成" : (l.items || []).length ? `留下 ${kept} 篇` : l.zi || l.stage ? "進行中" : "未開始";
+  $("st1").textContent = s; $("st2").textContent = s2; $("st3").textContent = s3;
+  $("resume").hidden = [s, s2, s3].every(x => x === "未開始");
+  const at = !t.done && s2 === "未開始" && s3 === "未開始" ? 1 : !k.done && s3 === "未開始" ? 2 : 3;
+  $("resumeGo").href = ["", "./topic/", "./keywords/", "./literature/"][at];
+  $("resumeText").textContent = t.done && t.result ? "暫定的研究問題：" + t.result.rq : `第${at}步 ${["", "選題", "關鍵字", "文獻與 Zotero"][at]}：` + [0, s, s2, s3][at];
 }
 $("dl").onclick = () => { if (!Object.keys(AR.load()).length) return say("目前還沒有進度可以下載。"); AR.download(); say("已下載進度檔。", true); };
 $("up").onclick = () => $("file").click();

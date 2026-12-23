@@ -114,4 +114,27 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);bord
 .mini .opt{padding:7px 14px;margin-bottom:6px}
 .mini legend{font-weight:500;margin-bottom:6px}
 .mini p{margin:0;font-size:15px}
+.stages.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gap{margin-top:14px}
+main.narrow a:not(.btn){color:var(--accent-strong)}
+input[type=text],textarea{max-width:100%}
+.kw{border-bottom:1px solid var(--border);padding:12px 0}
+.kw b{display:block;margin-bottom:4px}
+.kw code{display:block;font:15px/1.7 Consolas,"Noto Sans TC","Microsoft JhengHei",monospace;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere;margin-bottom:8px}
+.kw .row{margin-bottom:8px}
+.kw button,.kw .btn{padding:5px 14px;font-size:15px}
+.learn{margin:10px 0 6px}
+#res>.row{margin-top:12px}
+.do{padding-left:1.4em;margin:0 0 12px}
+.do li{margin-bottom:8px}
+.names.lit{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#qs .pills{margin-top:14px}
+#kf input{flex:1 1 220px;width:auto}
+.tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:12px 0}
+.tags li{background:var(--accent-soft);border-radius:999px;padding:3px 6px 3px 14px}
+.tags button{border:0;background:none;padding:0 8px}
+.dec{display:inline-block;font-size:13px;border-radius:999px;padding:0 10px;margin-right:8px;background:var(--surface-2);border:1px solid var(--border)}
+.dec.k0{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.dec.k1{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
 @media (max-width:640px){.stages{font-size:12px;gap:4px}.frames{grid-template-columns:minmax(0,1fr)}.terms div{grid-template-columns:minmax(0,1fr)}.steps>li{grid-template-columns:30px minmax(0,1fr)}.steps .tool{grid-column:2;margin-top:6px}.tool{grid-template-columns:minmax(0,1fr)}.tool em{grid-column:1;grid-row:auto;justify-self:start}.card{padding:16px}}

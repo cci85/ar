@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2步 關鍵字｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612231030">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>第2步　關鍵字</h1>
+  <ol class="stages three" id="stages"><li>1 產生關鍵字</li><li>2 試著搜尋</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">請 AI 產生關鍵字</h2>
+    <p class="note" id="noTopic" hidden>還沒完成第1步。可以先回去完成，或自行填入下面的欄位。</p>
+    <label class="fld" for="topic">研究主題</label><input type="text" id="topic" placeholder="例如：網紅行銷" autocomplete="off">
+    <label class="fld" for="rq">研究問題</label><textarea class="short" id="rq"></textarea>
+    <div class="names">
+      <div><label class="fld" for="X">自變數（暫定）</label><input type="text" id="X" autocomplete="off"></div>
+      <div><label class="fld" for="dv">依變數</label><input type="text" id="dv" autocomplete="off"></div>
+    </div>
+    <h3>① 複製 Prompt</h3>
+    <button type="button" class="main" id="cp">複製 Prompt</button>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <h3>② 到 AI 貼上</h3>
+    <p class="soft ai"></p>
+    <h3><label for="paste">③ 把 AI 的整段回覆貼回來</label></h3>
+    <textarea id="paste" placeholder="【英文關鍵字】…"></textarea>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="go1">查看檢索字串</button></div>
+    <details><summary>查看 Prompt</summary><pre id="pre"></pre></details>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">試著搜尋</h2>
+    <details class="learn"><summary>看懂檢索字串</summary>
+      <dl class="terms">
+        <div><dt>" "</dt><dd>整個詞要連在一起，例如 "purchase intention"。</dd></div>
+        <div><dt>OR</dt><dd>符合其中一個就可以，用來放同義詞，結果會變多。</dd></div>
+        <div><dt>空格（AND）</dt><dd>兩邊都要符合，結果會變少。</dd></div>
+      </dl>
+    </details>
+    <div id="res"></div>
+    <h3>搜尋結果如何？</h3>
+    <p class="soft">先實際搜尋，看前 10 筆的標題，再選一項。</p>
+    <fieldset class="pills" id="fb"><legend class="sr">搜尋結果如何</legend></fieldset>
+    <div id="fix" hidden>
+      <p class="note" id="fixNote"></p>
+      <button type="button" class="main" id="cpFix">複製調整 Prompt</button>
+      <h3><label for="paste2">把調整後的回覆貼回來</label></h3>
+      <textarea id="paste2" placeholder="【英文關鍵字】…"></textarea>
+      <div class="row between"><span></span><button type="button" id="goFix">更新檢索字串</button></div>
+    </div>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="back1">回到產生關鍵字</button><button type="button" class="main" id="done">下一步：文獻與 Zotero</button></div>
+  </section>
+</main>
+<script src="../core.js?v=202612231030"></script>
+<script src="./keywords.js?v=202612231030"></script>
+<script src="../newver.js"></script>
+</body>
+</html>

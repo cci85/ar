@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3步 文獻與 Zotero｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612231030">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>第3步　文獻與 Zotero</h1>
+  <ol class="stages three" id="stages"><li>1 準備 Zotero</li><li>2 挑選文獻</li></ol>
+
+  <section class="card" data-stage="0">
+    <p class="count" id="zn"></p>
+    <h2 tabindex="-1" id="zt"></h2>
+    <ol class="do" id="zl"></ol>
+    <p class="soft" id="zc"></p>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="zp">上一步</button><span class="row"><button type="button" class="plain" id="zs">我已經會用 Zotero</button><button type="button" class="main" id="zx">完成，下一步</button></span></div>
+  </section>
+
+  <div data-stage="1" hidden>
+    <section class="card">
+      <h2 tabindex="-1" id="ft">判斷一篇文獻</h2>
+      <p class="soft">一邊搜尋，一邊記錄。先讀標題和摘要，再回答三個問題。<a href="../keywords/">查看檢索字串</a></p>
+      <div class="names lit">
+        <div><label class="fld" for="au">第一作者</label><input type="text" id="au" autocomplete="off" placeholder="例如：Lou"></div>
+        <div><label class="fld" for="yr">年份</label><input type="text" id="yr" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="例如：2019"></div>
+      </div>
+      <label class="fld" for="ti">篇名</label><input type="text" id="ti" autocomplete="off">
+      <div id="qs"></div>
+      <label class="fld" for="wy">為什麼這樣決定？寫一句話就好</label><input type="text" id="wy" autocomplete="off">
+      <p class="err" id="e1" aria-live="polite"></p>
+      <div class="row between"><button type="button" id="cancel" hidden>取消修改</button><span></span><button type="button" class="main" id="add">加入清單</button></div>
+    </section>
+    <section class="card gap">
+      <h2>我的文獻清單</h2>
+      <p class="soft" id="sum"></p>
+      <ul class="review" id="list"></ul>
+    </section>
+    <section class="card gap">
+      <h2>發現新的關鍵字</h2>
+      <p class="soft">搜尋時反覆看到、但不在關鍵字裡的用語，記在這裡，再帶回第2步調整。</p>
+      <form class="row" id="kf"><label class="sr" for="kw">新的關鍵字</label><input type="text" id="kw" autocomplete="off" placeholder="例如：parasocial interaction"><button type="submit">加入</button></form>
+      <ul class="tags" id="kl"></ul>
+      <p id="kgo" hidden><a class="btn" href="../keywords/">帶回第2步</a></p>
+    </section>
+    <section class="card gap">
+      <details><summary>在 Word 插入引用（寫作時再看）</summary>
+        <ol class="do">
+          <li>打開 Word，點上方的「Zotero」分頁。看不到的話，到 Zotero 的設定，在「引用」裡重新安裝 Word 增益集。</li>
+          <li>把游標放在要引用的句子後面，按「Add/Edit Citation」。</li>
+          <li>第一次使用時，選擇 APA 第 7 版。</li>
+          <li>輸入作者或篇名，選擇文獻，按 Enter。</li>
+          <li>把游標放在文末，按「Add/Edit Bibliography」，就會列出參考文獻。</li>
+        </ol>
+      </details>
+    </section>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="backZ">回到 Zotero 教學</button><button type="button" class="main" id="done">完成這一步</button></div>
+  </div>
+</main>
+<script src="../core.js?v=202612231030"></script>
+<script src="./literature.js?v=202612231030"></script>
+<script src="../newver.js"></script>
+</body>
+</html>
