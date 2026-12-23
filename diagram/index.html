@@ -6,7 +6,7 @@
 <title>研究架構圖｜學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=202612231140">
+<link rel="stylesheet" href="../style.css?v=202612231200">
 </head>
 <body>
 <nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
@@ -15,8 +15,8 @@
   <p class="lede">選擇類型、填入變數名稱，自動畫好。</p>
   <section class="card" id="ed"></section>
 </main>
-<script src="../core.js?v=202612231140"></script>
-<script src="../frame.js?v=202612231140"></script>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
 <script>
 const all = AR.load(); all.diagram = Object.assign({ type: "dir" }, all.diagram);
 Frame.editor(document.getElementById("ed"), all.diagram, () => { const d = AR.load(); d.diagram = all.diagram; AR.save(d); });

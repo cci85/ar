@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第6步 假說推導｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612231200">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>第6步　假說推導</h1>
+  <ol class="stages four" id="stages"><li>1 寫出假說</li><li>2 NotebookLM</li><li>3 修正</li><li>4 推導段落</li></ol>
+  <section class="card" id="need" hidden><h2>需要先確認研究問題</h2><p>請先完成第5步，再來推導假說。</p><a class="btn main" href="../conclusion/">回到第5步</a></section>
+  <div id="app">
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">把每一條箭頭寫成假說</h2>
+    <p class="live"><span class="soft">我的研究問題</span><br><b class="rqNow"></b></p>
+    <div class="canvas" id="fig"></div>
+    <details class="learn" id="learn"><summary>假說怎麼寫？</summary>
+      <dl class="terms">
+        <div><dt>有預測</dt><dd>研究問題問「是否影響」，假說要寫出預期的方向，例如「自我揭露對知覺真實性有正向影響」。</dd></div>
+        <div><dt>有理由</dt><dd>用理論和文獻說明為什麼會這樣，不能只寫「我覺得」。</dd></div>
+        <div><dt>可以檢驗</dt><dd>資料有可能顯示它不成立。「自我揭露可能有影響，也可能沒有」永遠不會錯，就不是假說。</dd></div>
+      </dl>
+    </details>
+    <p class="count" id="cnt"></p>
+    <p class="ask" id="ask"></p>
+    <div id="form"></div>
+    <details><summary>查看文獻比較表</summary><div class="scroll" id="tb" tabindex="0" role="region" aria-label="文獻比較表"></div></details>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b0">上一個假說</button><button type="button" class="main" id="x0">下一個假說</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">請 NotebookLM 回到原文檢查</h2>
+    <ul class="review" id="list"></ul>
+    <h3>① 複製 Prompt</h3>
+    <button type="button" class="main" id="cp">複製 Prompt</button>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <h3>② 貼到第4步用的同一個 NotebookLM 對話</h3><p class="soft">開啟：<a href="https://notebooklm.google.com/" target="_blank" rel="noopener">NotebookLM</a></p>
+    <h3><label for="paste">③ 把整段回覆貼回來</label></h3>
+    <textarea id="paste" placeholder="H1；支持；…"></textarea>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">回到我的假說</button><button type="button" class="main" id="x1">查看檢查結果</button></div>
+    <details><summary>查看 Prompt</summary><pre id="pre"></pre></details>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1">根據檢查結果修正</h2>
+    <p class="soft">NotebookLM 也可能出錯。請先打開文獻確認，再決定要不要修改。</p>
+    <div id="vs"></div>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">寫推導段落</button></div>
+    <p class="soft">想增加或刪除箭頭，請<a href="../conclusion/">回到第5步修改研究架構圖</a>。</p>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">選一個假說，寫成推導段落</h2>
+    <p class="note" id="lack" hidden></p>
+    <div id="pick"></div>
+    <dl class="terms" id="mat"></dl>
+    <label class="fld" for="para">推導段落</label><textarea id="para" placeholder="依照「理論說明 → 文獻證據 → 推論」的順序，用自己的話寫。"></textarea>
+    <p class="live"><span class="soft">假說會自動接在段落後面</span><br><b id="tail"></b></p>
+    <p class="err" id="e4" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+    <p class="soft">其他假說，請在論文裡照同樣的方法寫。</p>
+  </section>
+  </div>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202612231200"></script>
+<script src="./hypothesis.js?v=202612231200"></script>
+<script src="../newver.js"></script>
+</body>
+</html>

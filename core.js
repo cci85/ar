@@ -101,9 +101,21 @@ const AR = (() => {
     const v = [...txt.matchAll(/判斷\s*[：:]\s*(已充分回答|尚未充分回答)/g)].pop();
     return { known: part(0), open: part(1), qs, ans: v ? (v[1] === "已充分回答" ? 0 : 1) : null, why: v ? txt.slice(v.index + v[0].length).replace(/^[\s。；]*(?:理由\s*[：:])?\s*/, "").trim() : "" };
   }
+  // 第6步假說檢查：每個假說一行，以「；」分成 6 欄；擠成一行也能讀
+  function parseHyp(raw) {
+    const txt = nocite(raw); if (/固定 6 欄/.test(txt)) return { isPrompt: true };
+    const hits = [...txt.matchAll(/(?:^|[\s；;*•-])H\s*(\d+)\s*[；;]/g)], rows = {}, bad = [];
+    hits.forEach((h, i) => {
+      const s = txt.slice(h.index + h[0].length, hits[i + 1] ? hits[i + 1].index : txt.length).replace(/(?:共\s*\d+\s*筆|待續)[\s\S]*$/, ""), c = s.split(/；/.test(s) ? "；" : ";").map(x => x.replace(/\s*\n\s*/g, " ").trim());
+      while (c.length && !c[c.length - 1]) c.pop();
+      if (c.length !== 5) { if (!rows[h[1]]) bad.push(+h[1]); return; }
+      rows[h[1]] = { v: c[0], b: c[1], c: c[2], t: c[3], g: c[4] };
+    });
+    return { rows, bad: bad.filter(n => !rows[n]), more: /待續/.test(txt) };
+  }
   // 表格：儲存格一律跳脫
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const tableHtml = (H, R) => `<table><thead><tr>${H.map(h => `<th style="font-weight:bold">${esc(h)}</th>`).join("")}</tr></thead><tbody>${R.map(r => `<tr>${r.map(c => `<td class="l">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   const cmpTable = d => tableHtml(COLS.map(c => c[1]), ((d.cmp || {}).rows || []).map(r => COLS.map(([k]) => r[k])));
-  return { COLS, parseTable, parseConc, tableHtml, cmpTable, parseKw, aiLinks, load, save, clear, download, read, copy, parseQuiz, parseResult };
+  return { COLS, parseTable, parseConc, parseHyp, tableHtml, cmpTable, parseKw, aiLinks, load, save, clear, download, read, copy, parseQuiz, parseResult };
 })();

@@ -6,13 +6,13 @@
 <title>學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css?v=202612231140">
+<link rel="stylesheet" href="./style.css?v=202612231200">
 </head>
 <body>
 <main>
   <p class="eyebrow">研究方法</p>
   <h1>學術研究工具箱</h1>
-  <p class="lede">先寫下暫定的研究問題，讀過文獻後再確認或修正。依照五個步驟進行。</p>
+  <p class="lede">先寫下暫定的研究問題，讀過文獻後再確認或修正。依照六個步驟進行。</p>
   <div class="resume row" id="resume" hidden><p id="resumeText"></p><a class="btn main" id="resumeGo" href="./topic/">繼續上次進度</a></div>
   <ol class="steps">
     <li><span class="no">1</span><h2>選題</h2><a class="tool" href="./topic/"><strong>寫出暫定的研究問題</strong><span>認識研究架構，回答 5 題選擇題，再由 AI 補問。</span><em id="st1">未開始</em></a></li>
@@ -20,6 +20,7 @@
     <li><span class="no">3</span><h2>文獻與 Zotero</h2><a class="tool" href="./literature/"><strong>搜尋、挑選、存入 Zotero</strong><span>學會用 Zotero，並判斷哪些文獻要留下。</span><em id="st3">未開始</em></a></li>
     <li><span class="no">4</span><h2>文獻比較表</h2><a class="tool" href="./compare/"><strong>整理每篇文獻</strong><span>先自己整理，再和 NotebookLM 的結果核對。</span><em id="st4">未開始</em></a></li>
     <li><span class="no">5</span><h2>文獻結論</h2><a class="tool" href="./conclusion/"><strong>確認研究問題</strong><span>找出共識、矛盾與不足，再維持或修改研究問題。</span><em id="st5">未開始</em></a></li>
+    <li><span class="no">6</span><h2>假說推導</h2><a class="tool" href="./hypothesis/"><strong>把箭頭寫成假說</strong><span>先寫出假說與理由，再請 NotebookLM 檢查。</span><em id="st6">未開始</em></a></li>
   </ol>
   <section class="extra">
     <h2>隨時可用</h2>
@@ -37,26 +38,27 @@
   </section>
   <footer>本網站不會上傳您的資料，也不直接使用 AI；需要 AI 的步驟，由網站產生 Prompt，再由您貼到自己的 AI 對話中。</footer>
 </main>
-<script src="./core.js?v=202612231140"></script>
-<script src="./frame.js?v=202612231140"></script>
-<script src="./docx-report.js?v=202612231140"></script>
-<script src="./record.js?v=202612231140"></script>
+<script src="./core.js?v=202612231200"></script>
+<script src="./frame.js?v=202612231200"></script>
+<script src="./docx-report.js?v=202612231200"></script>
+<script src="./record.js?v=202612231200"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
 function show() {
-  const d = AR.load(), t = d.topic || {}, k = d.keywords || {}, l = d.lit || {}, m = d.cmp || {}, c = d.conc || {}, NO = "未開始", kept = (l.items || []).filter(x => x.keep === 0).length;
+  const d = AR.load(), t = d.topic || {}, k = d.keywords || {}, l = d.lit || {}, m = d.cmp || {}, c = d.conc || {}, y = d.hyp || {}, NO = "未開始", kept = (l.items || []).filter(x => x.keep === 0).length;
   const s = [
     t.done ? "已完成" : t.qs ? `已答 ${(t.ans || []).filter(a => a && a.done).length}／5 題` : t.topic || t.intro ? "進行中" : NO,
     k.done ? "已完成" : k.res || k.raw ? "進行中" : NO,
     l.done ? "已完成" : (l.items || []).length ? `留下 ${kept} 篇` : l.zi || l.stage ? "進行中" : NO,
     m.done ? "已完成" : m.mine ? "進行中" : NO,
-    c.done ? "已完成" : c.mine ? "進行中" : NO];
+    c.done ? "已完成" : c.mine ? "進行中" : NO,
+    y.done ? "已完成" : (y.h || []).length ? "進行中" : NO];
   s.forEach((x, i) => { $("st" + (i + 1)).textContent = x; });
   const last = s.map(x => x !== NO).lastIndexOf(true); $("resume").hidden = last < 0; if (last < 0) return;
-  const at = s[last] === "已完成" && last < 4 ? last + 1 : last;   // 最後做到的那一步完成了，就接下一步
-  $("resumeGo").href = ["./topic/", "./keywords/", "./literature/", "./compare/", "./conclusion/"][at];
-  $("resumeText").textContent = c.done ? "確認後的研究問題：" + c.rq : t.done && t.result ? "暫定的研究問題：" + t.result.rq : `第${at + 1}步 ${["選題", "關鍵字", "文獻與 Zotero", "文獻比較表", "文獻結論"][at]}：${s[at]}`;
+  const at = s[last] === "已完成" && last < 5 ? last + 1 : last;   // 最後做到的那一步完成了，就接下一步
+  $("resumeGo").href = ["./topic/", "./keywords/", "./literature/", "./compare/", "./conclusion/", "./hypothesis/"][at];
+  $("resumeText").textContent = c.done ? "確認後的研究問題：" + c.rq : t.done && t.result ? "暫定的研究問題：" + t.result.rq : `第${at + 1}步 ${["選題", "關鍵字", "文獻與 Zotero", "文獻比較表", "文獻結論", "假說推導"][at]}：${s[at]}`;
 }
 $("rec").onclick = async () => { if (!(AR.load().topic || {}).done) return say("完成第1步之後，才有研究紀錄可以下載。"); try { await Record.download(); say("已下載 Word 研究紀錄。", true); } catch (e) { say("無法產生 Word 檔，請換一個瀏覽器再試。"); } };
 $("dl").onclick = () => { if (!Object.keys(AR.load()).length) return say("目前還沒有進度可以下載。"); AR.download(); say("已下載進度檔。", true); };
