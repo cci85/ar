@@ -1,11 +1,12 @@
 // Word 研究紀錄：把各步驟的結果整理成一份 .docx（用 docx-report.js 產生檔案）
 const Record = (() => {
   const L = "ABCDEF", t = s => String(s == null ? "" : s).trim();
-  async function build(d) {
+  // 各步驟的內容：B 段落與標題、T 表格、F 圖；pic 為 false 時只留圖的說明文字（給 .md 研究紀錄用）
+  async function blocks(d, pic) {
     const B = [], T = {}, F = {}; let nt = 0, nf = 0;
     const h = x => B.push({ t: "h1", x }), p = (...a) => a.forEach(x => t(x).split("\n").map(t).filter(Boolean).forEach(y => B.push({ t: "p", x: y }))), kv = (k, v) => t(v) && p(k + "：" + t(v));
-    const tab = (cap, H, R) => { T[++nt] = { cap: `表${nt}　${cap}`, html: AR.tableHtml(H, R) }; B.push({ t: "table", n: nt }); };
-    const fig = async (st, cap) => { if (!st || Frame.NEED[st.type].some(k => !t(st[k]))) return; const s = Frame.svg(st), b = await Frame.png(st); F[++nf] = { png: new Uint8Array(await b.arrayBuffer()), w: s.w, h: s.h, cap: `圖${nf}　${cap}` }; B.push({ t: "fig", n: nf }); };
+    const tab = (cap, H, R) => { T[++nt] = { cap: `表${nt}　${cap}`, html: AR.tableHtml(H, R), H, R }; B.push({ t: "table", n: nt }); };
+    const fig = async (st, cap) => { if (!st || Frame.NEED[st.type].some(k => !t(st[k]))) return; if (!pic) { F[++nf] = { cap: `圖${nf}　${cap}`, alt: Frame.describe(st) }; B.push({ t: "fig", n: nf }); return; } const s = Frame.svg(st), b = await Frame.png(st); F[++nf] = { png: new Uint8Array(await b.arrayBuffer()), w: s.w, h: s.h, cap: `圖${nf}　${cap}` }; B.push({ t: "fig", n: nf }); };
     const S = d.topic || {}, r = S.result || {}, k = d.keywords || {}, l = d.lit || {}, m = d.cmp || {}, c = d.conc || {};
     B.push({ t: "h0", x: "研究紀錄" }); p("姓名：　　　　　　　　學號：");
     if (c.done) { h("（一）確認後的研究問題"); p(c.rq); kv("決定", ["維持原本的問題", "修改原本的問題", "改做新的問題"][c.dec]); kv("根據的文獻", c.based); await fig(c.frame, "研究架構圖"); }
@@ -25,11 +26,12 @@ const Record = (() => {
       const ch = y.h.map((x, i) => y.fin[i].dec === 1 && x.t.trim() !== f[i].t.trim() ? `H${i + 1} 原本寫的是：${x.t}` : "").filter(Boolean); p(...ch);
       p(`H${y.pi + 1} 的推導段落：`, y.para, `H${y.pi + 1}：${f[y.pi].t}`);
     }
-    return DocxReport.docx(B, T, F);
+    return { B, T, F };
   }
+  const build = async d => { const { B, T, F } = await blocks(d, true); return DocxReport.docx(B, T, F); };
   async function download() {
     const b = await build(AR.load()), a = document.createElement("a"), d = new Date(), z = n => String(n).padStart(2, "0");
     a.href = URL.createObjectURL(b); a.download = `研究紀錄_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}.docx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
-  return { download };
+  return { download, blocks };
 })();

@@ -6,7 +6,7 @@
 <title>學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css?v=202612251000">
+<link rel="stylesheet" href="./style.css?v=202612251530">
 </head>
 <body>
 <main>
@@ -28,7 +28,7 @@
     <a class="tool" href="./data/"><strong>練習資料</strong><span>下載講義的資料與 Stata 指令，自己重做一次分析。</span></a>
   </section>
   <section class="files" aria-label="進度檔">
-    <p>進度只存在這台電腦的瀏覽器。換電腦或使用共用電腦時，請下載進度檔；離開共用電腦前請清除進度。</p>
+    <p>沒有連結資料夾時，進度只存在這台電腦的瀏覽器。換電腦或使用共用電腦時，請下載進度檔；離開共用電腦前請清除進度。</p>
     <div class="row">
       <button type="button" id="dl">下載進度檔</button>
       <button type="button" id="up">讀取進度檔</button><input type="file" id="file" accept=".json,application/json" hidden>
@@ -42,7 +42,7 @@
 <script src="./core.js?v=202612231200"></script>
 <script src="./frame.js?v=202612231200"></script>
 <script src="./docx-report.js?v=202612231200"></script>
-<script src="./record.js?v=202612231200"></script>
+<script src="./record.js?v=202612251530"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
@@ -64,14 +64,15 @@ function show() {
 $("rec").onclick = async () => { if (!(AR.load().topic || {}).done) return say("完成第1步之後，才有研究紀錄可以下載。"); try { await Record.download(); say("已下載 Word 研究紀錄。", true); } catch (e) { say("無法產生 Word 檔，請換一個瀏覽器再試。"); } };
 $("dl").onclick = () => { if (!Object.keys(AR.load()).length) return say("目前還沒有進度可以下載。"); AR.download(); say("已下載進度檔。", true); };
 $("up").onclick = () => $("file").click();
-$("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const ok = await AR.read(f); show(); say(ok ? "已讀取進度。" : "這不是學術研究工具箱的進度檔。", ok); };
+$("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const ok = await AR.read(f); if (ok) await Folder.replace(); show(); say(ok ? "已讀取進度。" : "這不是學術研究工具箱的進度檔。", ok); };
 let armed = 0;
-$("clr").onclick = () => {
-  if (!armed) { armed = setTimeout(() => { armed = 0; $("clr").textContent = "清除進度"; }, 6000); $("clr").textContent = "確定清除？再按一次"; return say("清除後無法復原，需要保留請先下載進度檔。"); }
-  clearTimeout(armed); armed = 0; $("clr").textContent = "清除進度"; AR.clear(); show(); say("已清除進度。", true);
+$("clr").onclick = async () => {
+  if (!armed) { armed = setTimeout(() => { armed = 0; $("clr").textContent = "清除進度"; }, 6000); $("clr").textContent = "確定清除？再按一次"; return say(Folder.linked() ? "會清除這個瀏覽器的進度，並解除資料夾的連結。資料夾裡的檔案不會刪除。" + (Folder.ok() ? "" : "目前的進度還沒寫入資料夾，需要保留請先下載進度檔。") : "清除後無法復原，需要保留請先下載進度檔。"); }
+  clearTimeout(armed); armed = 0; $("clr").textContent = "清除進度"; await Folder.flush(); await Folder.unlink(); AR.clear(); show(); say("已清除進度。", true);
 };
 show(); window.addEventListener("pageshow", show);
 </script>
+<script src="./folder.js?v=202612251530"></script>
 <script src="./newver.js"></script>
 </body>
 </html>
