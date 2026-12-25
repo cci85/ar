@@ -22,6 +22,8 @@
     <div class="kw"><b>rm_efa.xlsx</b><p>另外 300 人的預試資料，共 10 題。用於主題 13 的探索性因素分析。</p><a class="btn" href="./rm_efa.xlsx" download>下載預試資料</a></div>
     <div class="kw"><b>rm17.xlsx</b><p>40 位網紅，每位 15 位粉絲，共 600 人。用於主題 17 的多層次模型。</p><a class="btn" href="./rm17.xlsx" download>下載多層次資料</a></div>
     <div class="kw"><b>rm18.xlsx</b><p>12 篇虛構研究的人數、平均數與標準差，不是真實文獻。用於主題 18 的統合分析。</p><a class="btn" href="./rm18.xlsx" download>下載統合分析資料</a></div>
+    <div class="kw"><b>rm19.xlsx</b><p>12 次虛構訪談的引文、新增編碼數，以及兩位編碼者的結果。用於主題 19 的質化資料編碼。</p><a class="btn" href="./rm19.xlsx" download>下載質化編碼資料</a></div>
+    <div class="kw"><b>rm20.xlsx</b><p>40 位網紅，每位 5 篇虛構貼文，共 200 篇，另有 100 篇的人工判斷結果。用於主題 20 的文本分析。</p><a class="btn" href="./rm20.xlsx" download>下載文本分析資料</a></div>
     <p class="soft gap">可以用 Stata、jamovi、SPSS 或 R 開啟。因素分析也可以直接上傳到<a href="https://cci85.github.io/mr/factor-analysis/">行銷研究工具箱的「因素分析」</a>。</p>
   </section>
 
@@ -56,6 +58,29 @@
       <div><dt>n1、m1、sd1</dt><dd>有自我揭露組的人數、購買意願平均數與標準差</dd></div>
       <div><dt>n0、m0、sd0</dt><dd>無自我揭露組的人數、購買意願平均數與標準差</dd></div>
     </dl>
+    <h3 class="gap">質化編碼資料（rm19.xlsx）</h3>
+    <dl class="terms">
+      <div><dt>pid</dt><dd>受訪者代號，P01 到 P12</dd></div>
+      <div><dt>prod</dt><dd>產品類型（0 = 美妝，1 = 3C）</dd></div>
+      <div><dt>quote</dt><dd>逐字稿片段</dd></div>
+      <div><dt>order</dt><dd>訪談順序</dd></div>
+      <div><dt>newcode</dt><dd>這次訪談新增的編碼數</dd></div>
+      <div><dt>seg</dt><dd>片段編號，1 到 60</dd></div>
+      <div><dt>coder_a、coder_b</dt><dd>兩位編碼者選擇的主題（1 = 敢說出不好的一面，2 = 她和我很像，3 = 故事讓人懷疑）</dd></div>
+    </dl>
+    <h3 class="gap">文本分析資料（rm20.xlsx）</h3>
+    <dl class="terms">
+      <div><dt>post</dt><dd>貼文編號，1 到 200</dd></div>
+      <div><dt>inf</dt><dd>網紅編號，1 到 40</dd></div>
+      <div><dt>prod</dt><dd>產品類型（0 = 美妝，1 = 3C）</dd></div>
+      <div><dt>spon</dt><dd>贊助貼文（0 = 否，1 = 是）</dd></div>
+      <div><dt>lnfol</dt><dd>追蹤人數的自然對數</dd></div>
+      <div><dt>words</dt><dd>貼文的總詞數</dd></div>
+      <div><dt>sdwords</dt><dd>符合自我揭露字典的詞數</dd></div>
+      <div><dt>buy</dt><dd>留言中表示想買的比例（%）</dd></div>
+      <div><dt>dict</dt><dd>字典法判斷有沒有自我揭露（1 = 有，0 = 沒有）</dd></div>
+      <div><dt>human</dt><dd>人工判斷有沒有自我揭露（1 = 有，0 = 沒有）</dd></div>
+    </dl>
   </section>
 
   <section class="card gap">
@@ -74,8 +99,8 @@ do rm11.do</pre>
 </main>
 <script src="../core.js?v=202612231200"></script>
 <script>
-const T = [["10", "資料清理與描述統計", "rm_raw.xlsx、rm_clean.xlsx"], ["11", "t 檢定、變異數分析與共變數分析", "rm_clean.xlsx"], ["12", "相關與多元迴歸", "rm_clean.xlsx"], ["13", "探索性與驗證性因素分析", "rm_efa.xlsx、rm_clean.xlsx"], ["14", "中介效果", "rm_clean.xlsx"], ["15", "調節效果", "rm_clean.xlsx"], ["16", "結構方程模型", "rm_clean.xlsx", "最後的拔靴法需要幾分鐘。"], ["17", "多層次模型", "rm17.xlsx"], ["18", "統合分析", "rm18.xlsx", "Stata 要 16 以上的版本。"]];
-const V = "202612251115", list = document.getElementById("list"), msg = document.getElementById("msg"), code = {};
+const T = [["10", "資料清理與描述統計", "rm_raw.xlsx、rm_clean.xlsx"], ["11", "t 檢定、變異數分析與共變數分析", "rm_clean.xlsx"], ["12", "相關與多元迴歸", "rm_clean.xlsx"], ["13", "探索性與驗證性因素分析", "rm_efa.xlsx、rm_clean.xlsx"], ["14", "中介效果", "rm_clean.xlsx"], ["15", "調節效果", "rm_clean.xlsx"], ["16", "結構方程模型", "rm_clean.xlsx", "最後的拔靴法需要幾分鐘。"], ["17", "多層次模型", "rm17.xlsx"], ["18", "統合分析", "rm18.xlsx", "Stata 要 16 以上的版本。"], ["19", "質化資料編碼與一致性", "rm19.xlsx"], ["20", "次級資料的文本分析", "rm20.xlsx"]];
+const V = "202612251435", list = document.getElementById("list"), msg = document.getElementById("msg"), code = {};
 list.innerHTML = T.map(([n, t, f, x]) => `<div class="kw"><b>主題 ${n}　${t}</b><p class="soft">需要 ${f}。${x || ""}</p><div class="row"><a class="btn" href="./rm${n}.do?v=${V}" download="rm${n}.do">下載 rm${n}.do</a><button type="button" data-n="${n}">複製指令</button></div><details data-n="${n}"><summary>查看指令</summary><pre></pre></details></div>`).join("");
 // 指令只存在 .do 檔裡，頁面需要時才讀取
 const get = async n => code[n] || (code[n] = await fetch(`./rm${n}.do?v=${V}`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }));
