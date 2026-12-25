@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>練習資料｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612251000">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>練習資料</h1>
+  <p class="lede">下載講義使用的資料，自己分析一次，再核對結果是否和講義相同。</p>
+
+  <section class="card">
+    <h2>下載資料</h2>
+    <p>研究問題：網紅的自我揭露，是否透過知覺真實性影響購買意願？資料都是假想的，只供課堂練習。</p>
+    <div class="kw"><b>rm_raw.xlsx</b><p>收回的 144 份問卷，尚未清理。用於主題 10 的資料清理。</p><a class="btn" href="./rm_raw.xlsx" download>下載原始資料</a></div>
+    <div class="kw"><b>rm_clean.xlsx</b><p>清理後的 128 份問卷。用於主題 10 到 16。</p><a class="btn" href="./rm_clean.xlsx" download>下載清理後資料</a></div>
+    <div class="kw"><b>rm_efa.xlsx</b><p>另外 300 人的預試資料，共 10 題。用於主題 13 的探索性因素分析。</p><a class="btn" href="./rm_efa.xlsx" download>下載預試資料</a></div>
+    <p class="soft gap">可以用 Stata、jamovi、SPSS 或 R 開啟。因素分析也可以直接上傳到<a href="https://cci85.github.io/mr/factor-analysis/">行銷研究工具箱的「因素分析」</a>。</p>
+  </section>
+
+  <section class="card gap">
+    <h2>變數說明</h2>
+    <dl class="terms">
+      <div><dt>disc</dt><dd>自我揭露（1 = 有，0 = 無）</dd></div>
+      <div><dt>prod</dt><dd>產品類型（0 = 美妝，1 = 3C）</dd></div>
+      <div><dt>li1 到 li3</dt><dd>好感度，看貼文前測量：喜歡、有好感、討人喜歡</dd></div>
+      <div><dt>au1 到 au3</dt><dd>知覺真實性：真誠、自然、真實的自己</dd></div>
+      <div><dt>pi1 到 pi3</dt><dd>購買意願：考慮購買、願意購買、可能購買</dd></div>
+      <div><dt>li、au、pi</dt><dd>三題的平均分數，只有清理後資料才有</dd></div>
+      <div><dt>pi4</dt><dd>第 10 題：持續關注推薦的產品，只有預試資料才有</dd></div>
+      <div><dt>attn</dt><dd>注意力檢核題，題目要求選 2，只有原始資料才有</dd></div>
+      <div><dt>sec</dt><dd>填答秒數，少於 60 秒就排除，只有原始資料才有</dd></div>
+      <div><dt>gender、age</dt><dd>性別（1 = 女，2 = 男）與年齡</dd></div>
+    </dl>
+    <p class="soft">量表都是 1（非常不同意）到 7（非常同意）。</p>
+  </section>
+
+  <section class="card gap">
+    <h2>Stata 指令</h2>
+    <p>先自己分析，再用指令核對。使用方法：</p>
+    <ol class="do">
+      <li>建立一個資料夾，把 Excel 資料檔和指令檔放在一起。</li>
+      <li>打開 Stata，在 Command 視窗輸入下面兩行。第一行換成自己的資料夾，第二行換成要執行的指令檔。</li>
+    </ol>
+    <pre>cd "C:\你的資料夾"
+do rm11.do</pre>
+    <p class="soft">不需要另外安裝套件。結果會存成同名的 .log 檔，例如 rm11.log。</p>
+    <div id="list"></div>
+    <p class="err" id="msg" aria-live="polite"></p>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script>
+const T = [["10", "資料清理與描述統計", "rm_raw.xlsx、rm_clean.xlsx"], ["11", "t 檢定、變異數分析與共變數分析", "rm_clean.xlsx"], ["12", "相關與多元迴歸", "rm_clean.xlsx"], ["13", "探索性與驗證性因素分析", "rm_efa.xlsx、rm_clean.xlsx"], ["14", "中介效果", "rm_clean.xlsx"], ["15", "調節效果", "rm_clean.xlsx"], ["16", "結構方程模型", "rm_clean.xlsx", "最後的拔靴法需要幾分鐘。"]];
+const V = "202612251000", list = document.getElementById("list"), msg = document.getElementById("msg"), code = {};
+list.innerHTML = T.map(([n, t, f, x]) => `<div class="kw"><b>主題 ${n}　${t}</b><p class="soft">需要 ${f}。${x || ""}</p><div class="row"><a class="btn" href="./rm${n}.do?v=${V}" download="rm${n}.do">下載 rm${n}.do</a><button type="button" data-n="${n}">複製指令</button></div><details data-n="${n}"><summary>查看指令</summary><pre></pre></details></div>`).join("");
+// 指令只存在 .do 檔裡，頁面需要時才讀取
+const get = async n => code[n] || (code[n] = await fetch(`./rm${n}.do?v=${V}`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }));
+const say = (t, ok) => { msg.textContent = t; msg.classList.toggle("ok", !!ok); };
+list.querySelectorAll("details").forEach(d => d.addEventListener("toggle", async () => { if (!d.open) return; try { d.querySelector("pre").textContent = await get(d.dataset.n); } catch (e) { d.querySelector("pre").textContent = "無法讀取指令，請改用下載。"; } }));
+list.querySelectorAll("button").forEach(b => b.addEventListener("click", async () => {
+  let ok = false; try { ok = await AR.copy(await get(b.dataset.n)); } catch (e) {}
+  say(ok ? "" : "無法複製，請改用下載。"); if (ok) { b.textContent = "已複製"; setTimeout(() => { b.textContent = "複製指令"; }, 2000); }
+}));
+</script>
+<script src="../newver.js"></script>
+</body>
+</html>
