@@ -10,21 +10,26 @@ const Record = (() => {
     const S = d.topic || {}, r = S.result || {}, k = d.keywords || {}, l = d.lit || {}, m = d.cmp || {}, c = d.conc || {};
     B.push({ t: "h0", x: "研究紀錄" }); p("姓名：　　　　　　　　學號：");
     if (c.done) { h("（一）確認後的研究問題"); p(c.rq); kv("決定", ["維持原本的問題", "修改原本的問題", "改做新的問題"][c.dec]); kv("根據的文獻", c.based); await fig(c.frame, "研究架構圖"); }
-    const no = n => `（${"一二三四五六七"[n - (c.done ? 0 : 1)]}）`;
-    h(no(1) + "選題"); kv("感興趣的主題", S.topic);
+    let nh = c.done ? 1 : 0; const no = () => `（${["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四"][nh++]}）`;
+    if (d.topic || !d.sampling) { h(no() + "選題"); kv("感興趣的主題", S.topic);
     if (S.qs && S.ans) tab("選題的作答與理由", ["題目", "我的選擇", "理由"], S.qs.map((q, i) => { const a = S.ans[i] || {}; return [q.q, a.p === 4 ? "我不確定" : a.p === 5 ? a.own : a.p == null ? "" : `${L[a.p]} ${q.opts[a.p].t}`, a.why]; }));
-    kv("暫定的研究問題", r.rq); kv("研究問題（英文）", r.rqEn); kv("研究情境", r.ctx); kv("值得做的理由", r.why); if (!c.done) await fig(S.frame, "暫定的研究架構圖");
-    if (k.res) { h(no(2) + "關鍵字"); kv("英文關鍵字", k.res.en); kv("中文關鍵字", k.res.zh); kv("Google Scholar 檢索字串", k.res.gs); kv("加上自變數的檢索字串", k.res.gsx); kv("中文資料庫", k.res.db); if ((l.kws || []).length) kv("搜尋時發現的關鍵字", l.kws.join("；")); }
-    if ((l.items || []).length) { h(no(3) + "文獻的挑選"); tab("文獻清單", ["文獻", "篇名", "決定", "理由"], l.items.slice().sort((a, b) => a.keep - b.keep || a.au.localeCompare(b.au)).map(x => [`${x.au}（${x.yr}）`, x.ti, ["留下", "待確認", "不要"][x.keep], x.wy])); }
-    if (m.done && m.rows) { h(no(4) + "文獻比較表"); p(`共 ${m.rows.length} 篇，其中 ${m.rows.filter(x => x.ok).length} 篇由我先自行整理，再與 NotebookLM 的結果核對：${m.rows.filter(x => x.ok).map(x => x.ref).join("、")}。`); tab("文獻比較表", AR.COLS.map(x => x[1]), m.rows.map(x => AR.COLS.map(([f]) => x[f]))); }
-    if (c.mine && c.res) { const a = c.mine, z = ["已經被充分回答", "還沒有被充分回答"]; h(no(5) + "文獻結論"); tab("我的判斷與 NotebookLM 的查證", ["項目", "我的判斷", "NotebookLM"], [["共識", a.agree, c.res.known], ["矛盾與不足", `${a.conf} ${a.gap}`, c.res.open], ["是否已被回答", `${z[a.ans]}。${a.why}`, `${z[c.res.ans]}。${c.res.why}`]]); kv("對照之後的改變", c.reflect); }
+    kv("暫定的研究問題", r.rq); kv("研究問題（英文）", r.rqEn); kv("研究情境", r.ctx); kv("值得做的理由", r.why); if (!c.done) await fig(S.frame, "暫定的研究架構圖"); }
+    if (k.res) { h(no() + "關鍵字"); kv("英文關鍵字", k.res.en); kv("中文關鍵字", k.res.zh); kv("Google Scholar 檢索字串", k.res.gs); kv("加上自變數的檢索字串", k.res.gsx); kv("中文資料庫", k.res.db); if ((l.kws || []).length) kv("搜尋時發現的關鍵字", l.kws.join("；")); }
+    if ((l.items || []).length) { h(no() + "文獻的挑選"); tab("文獻清單", ["文獻", "篇名", "決定", "理由"], l.items.slice().sort((a, b) => a.keep - b.keep || a.au.localeCompare(b.au)).map(x => [`${x.au}（${x.yr}）`, x.ti, ["留下", "待確認", "不要"][x.keep], x.wy])); }
+    if (m.done && m.rows) { h(no() + "文獻比較表"); p(`共 ${m.rows.length} 篇，其中 ${m.rows.filter(x => x.ok).length} 篇由我先自行整理，再與 NotebookLM 的結果核對：${m.rows.filter(x => x.ok).map(x => x.ref).join("、")}。`); tab("文獻比較表", AR.COLS.map(x => x[1]), m.rows.map(x => AR.COLS.map(([f]) => x[f]))); }
+    if (c.mine && c.res) { const a = c.mine, z = ["已經被充分回答", "還沒有被充分回答"]; h(no() + "文獻結論"); tab("我的判斷與 NotebookLM 的查證", ["項目", "我的判斷", "NotebookLM"], [["共識", a.agree, c.res.known], ["矛盾與不足", `${a.conf} ${a.gap}`, c.res.open], ["是否已被回答", `${z[a.ans]}。${a.why}`, `${z[c.res.ans]}。${c.res.why}`]]); kv("對照之後的改變", c.reflect); }
     const y = d.hyp || {};
     if (y.done && y.fin && y.res) {
-      const f = y.h.map((x, i) => y.fin[i].dec === 1 ? y.fin[i] : x), li = x => x.none ? "還沒有找到" : x.lit.join("、"); h(no(6) + "假說推導");
+      const f = y.h.map((x, i) => y.fin[i].dec === 1 ? y.fin[i] : x), li = x => x.none ? "還沒有找到" : x.lit.join("、"); h(no() + "假說推導");
       tab("假說與理由", ["假說", "理論", "文獻", "推論"], f.map((x, i) => [`H${i + 1}：${x.t}`, x.th, li(x), x.rs]));
       tab("NotebookLM 的檢查與我的決定", ["假說", "文獻是否支持", "依據", "不一致的結果", "可用的理論", "推論還缺什麼", "決定"], y.res.map((x, i) => [`H${i + 1}`, x.v, x.b, x.c, x.t, x.g, y.fin[i].dec === 1 ? "修改" : "維持"]));
       const ch = y.h.map((x, i) => y.fin[i].dec === 1 && x.t.trim() !== f[i].t.trim() ? `H${i + 1} 原本寫的是：${x.t}` : "").filter(Boolean); p(...ch);
       p(`H${y.pi + 1} 的推導段落：`, y.para, `H${y.pi + 1}：${f[y.pi].t}`);
+    }
+    const a = d.sampling || {};   // 抽樣說明
+    if (t(a.who) || t(a.para)) {
+      h(no() + "抽樣說明"); if (!c.done && !t(r.rq)) kv("研究問題", a.rq);
+      if (t(a.para)) p(a.para); else { kv("研究什麼樣的人", a.who); kv("在哪裡", a.where); kv("什麼時候", a.time); kv(a.list === 0 ? "使用的名單" : "招募的管道", a.src); kv("可能漏掉的人", a.miss); }
     }
     return { B, T, F };
   }

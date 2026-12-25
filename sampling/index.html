@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>抽樣說明｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612252030">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>抽樣說明</h1>
+  <p class="lede">說明研究誰、怎麼找到他們，最後組成一段「研究對象與抽樣」初稿。配合講義主題 9。</p>
+  <ol class="stages four" id="stages"><li>1 研究對象</li><li>2 抽樣方法</li><li>3 問卷與樣本數</li><li>4 初稿與檢查</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">想了解誰？從哪裡找到他們？</h2>
+    <div class="live" id="rqBox" hidden><p><span class="soft">我的研究問題</span><br><b id="rqNow"></b></p></div>
+    <div id="rqIn" hidden><label class="fld" for="rq">研究問題（選填）</label><input type="text" id="rq" autocomplete="off" placeholder="例如：網紅的自我揭露是否影響消費者的購買意願？"></div>
+    <h3 class="gap">目標母體：研究結果想要推論的所有對象</h3>
+    <label class="fld" for="who">研究什麼樣的人？</label><input type="text" id="who" autocomplete="off" placeholder="例如：年滿 18 歲，過去半年看過美妝或 3C 網紅貼文的消費者">
+    <div class="names">
+      <div><label class="fld" for="where">在哪裡？</label><input type="text" id="where" autocomplete="off" placeholder="例如：居住在台灣"></div>
+      <div><label class="fld" for="time">什麼時候？</label><input type="text" id="time" autocomplete="off" placeholder="例如：2026 年"></div>
+    </div>
+    <h3>抽樣架構：實際用來找到受測者的名單</h3>
+    <div id="listBox"></div>
+    <label class="fld" for="src" id="srcL"></label><input type="text" id="src" autocomplete="off">
+    <label class="fld" for="miss">可能漏掉哪些人？</label><input type="text" id="miss" autocomplete="off" placeholder="例如：沒有加入社團的消費者、較少使用社群平台的年長者">
+    <p class="soft gap">漏掉某一種人時，增加樣本數也不能改善。可以改用多個管道，或在論文中說明。</p>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x0">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">用什麼方法找人？</h2>
+    <p class="soft">選實際使用的方法。學生論文最常使用便利抽樣，照實寫就可以。</p>
+    <div id="methods"></div>
+    <p class="note" id="warn" hidden></p>
+    <div class="live" id="scope" hidden></div>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">上一步</button><button type="button" class="main" id="x1">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1">問卷做了哪些防範？</h2>
+    <p>兩個變數的分數一起變高，可能只是因為來自同一份問卷，這稱為共同方法變異。勾選已經做、或確定會做的項目，不必每一項都做。</p>
+    <div id="cmv"></div>
+    <details id="nBox" class="gap"><summary>計算樣本數（選填）</summary>
+      <p class="soft gap">在收資料之前，估計需要多少人。不計算也可以完成這一頁。</p>
+      <div id="modeBox"></div>
+      <div id="nForm" hidden>
+        <div id="fExp">
+          <p class="fld">每個因子有幾種狀態？例如有、無自我揭露是 2 種。</p>
+          <div class="names">
+            <div><label class="fld" for="k1">因子一</label><input type="text" inputmode="numeric" id="k1" autocomplete="off" placeholder="2"></div>
+            <div><label class="fld" for="k2">因子二（沒有就空白）</label><input type="text" inputmode="numeric" id="k2" autocomplete="off"></div>
+            <div><label class="fld" for="k3">因子三（沒有就空白）</label><input type="text" inputmode="numeric" id="k3" autocomplete="off"></div>
+          </div>
+        </div>
+        <div id="fReg" class="names">
+          <div><label class="fld" for="p">迴歸模型共有幾個自變數？含控制變數</label><input type="text" inputmode="numeric" id="p" autocomplete="off" placeholder="例如：5"></div>
+          <div><label class="fld" for="q">要同時檢驗其中幾個？逐一檢驗填 1</label><input type="text" inputmode="numeric" id="q" autocomplete="off"></div>
+        </div>
+        <div class="names">
+          <div><label class="fld" for="es" id="esL"></label><input type="text" inputmode="decimal" id="es" autocomplete="off"></div>
+          <div><label class="fld" for="esrc">出處（選填）</label><input type="text" id="esrc" autocomplete="off" placeholder="作者（年份）"></div>
+        </div>
+        <p class="soft" id="esHint"></p>
+        <div class="names">
+          <div><label class="fld" for="al">顯著水準</label><input type="text" inputmode="decimal" id="al" autocomplete="off"></div>
+          <div><label class="fld" for="pw">檢定力</label><input type="text" inputmode="decimal" id="pw" autocomplete="off"></div>
+          <div><label class="fld" for="drop">預計排除幾 %？（選填）</label><input type="text" inputmode="decimal" id="drop" autocomplete="off" placeholder="例如：10"></div>
+        </div>
+        <div class="live" id="nOut" aria-live="polite"></div>
+        <p class="soft gap" id="nNote"></p>
+      </div>
+    </details>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">組成初稿</button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">「研究對象與抽樣」初稿</h2>
+    <p>這是依照前面內容組成的初稿，請用自己的話修改。</p>
+    <p class="note" id="stale" hidden>前面的內容改過，但是這一段保留了您修改的文字。要換成新的內容，請按「重新組成」。</p>
+    <label class="sr" for="para">研究對象與抽樣初稿</label><textarea id="para" style="min-height:360px"></textarea>
+    <div class="row gap"><button type="button" id="cp">複製初稿</button><button type="button" id="re">重新組成</button></div>
+    <p class="soft gap" id="cite"></p>
+    <h3>收資料前的自我檢查</h3>
+    <p class="soft">逐項確認，全部勾選才算完成。</p>
+    <div id="checks"></div>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202612252030"></script>
+<script src="./power.js?v=202612252030"></script>
+<script src="./sampling.js?v=202612252030"></script>
+<script src="../folder.js?v=202612252030"></script>
+<script src="../newver.js"></script>
+</body>
+</html>
