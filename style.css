@@ -161,3 +161,4 @@ select{font:inherit;font-size:16px;width:100%;color:var(--ink);background:var(--
 .folder .soft{color:var(--ink-soft)}
 .folder .warn{color:var(--warn);font-weight:700}
 .folder.home{margin:0 0 28px;padding:14px 18px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.phase~.tool+.tool{margin-top:10px}

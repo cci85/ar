@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>研究方法設計｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612282345">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>研究方法設計</h1>
+  <p class="lede">先看研究問題，再選方法，並在蒐集資料前準備好研究倫理。配合講義主題 6。</p>
+  <ol class="stages four" id="stages"><li>1 選擇方法</li><li>2 研究問題</li><li>3 倫理準備</li><li>4 初稿與檢查</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">我該用哪一種方法？</h2>
+    <div class="live" id="rqBox" hidden><p><span class="soft">我的研究問題</span><br><b id="rqNow"></b></p></div>
+    <div id="q1"></div><div id="q2"></div><div id="q3"></div>
+    <div class="live" id="tip" aria-live="polite" hidden></div>
+    <div id="pick"></div>
+    <div id="mixBox" hidden>
+      <div id="designs" class="gap"></div><div id="main"></div>
+      <label class="fld" for="integ">兩種結果要怎麼整合？</label><textarea class="short" id="integ"></textarea>
+      <p class="soft">分別寫出兩種結果，不算完成混合方法。要說明兩種資料合起來之後，回答了什麼問題。</p>
+    </div>
+    <label class="fld" for="why">為什麼這個方法可以回答研究問題？</label><textarea class="short" id="why"></textarea>
+    <p class="soft">「我怕統計」或「問卷比較好發」，都不是好理由。</p>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x0">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">寫出符合方法的研究問題</h2>
+    <p class="note" id="orig" hidden></p>
+    <div id="boxN">
+      <label class="fld" for="rqN">量化研究問題</label><textarea class="short" id="rqN" placeholder="例如：網紅的自我揭露是否影響消費者的購買意願？"></textarea>
+      <p class="note" id="wN" hidden></p>
+      <details><summary>查看量化句型</summary><dl class="terms">
+        <div><dt>描述</dt><dd>［對象］的［變數］為何？</dd></div>
+        <div><dt>關係</dt><dd>［X］是否影響［Y］？</dd></div>
+        <div><dt>差異</dt><dd>［組別 1］與［組別 2］的［Y］是否不同？</dd></div></dl></details>
+    </div>
+    <div id="boxL">
+      <label class="fld" for="rqL">質化研究問題</label><textarea class="short" id="rqL" placeholder="例如：消費者如何判斷網紅是否真實？"></textarea>
+      <p class="note" id="wL" hidden></p>
+      <details><summary>查看質化句型</summary><dl class="terms">
+        <div><dt>核心問題</dt><dd>［對象］如何理解［現象］？</dd></div>
+        <div><dt>子問題</dt><dd>［對象］用什麼線索判斷［現象］？</dd></div></dl></details>
+    </div>
+    <p class="soft gap">在這裡改寫，不會改變「文獻結論」裡確認過的研究問題。</p>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">上一步</button><button type="button" class="main" id="x1">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1">蒐集資料前，先保護參與者</h2>
+    <div id="tools"></div>
+    <div id="irb"></div>
+    <p class="soft">需要送審的研究，要在蒐集資料之前通過，不能事後補件。哪些研究需要送審，請依學校與國科會的最新規定確認。</p>
+    <label class="fld" for="irbNo" id="irbL">案件編號（選填）</label><input type="text" id="irbNo" autocomplete="off">
+    <div id="human">
+      <div id="vul" class="gap"></div><div id="sens"></div>
+      <p class="note gap" id="risky" hidden></p>
+      <div id="prom" class="gap"></div>
+      <p class="soft" id="promHint"></p>
+      <p class="note" id="promWarn" hidden></p>
+      <h3 style="margin-top:24px">同意書要寫的內容</h3>
+      <p class="soft" id="two" hidden>兩種資料的參與者不同時，要準備兩份同意書。這裡先寫主要的一份，另一份照同樣的方法修改。</p>
+      <div class="names">
+        <div><label class="fld" for="uni">您的學校</label><input type="text" id="uni" autocomplete="off" placeholder="例如：○○大學"></div>
+        <div><label class="fld" for="min">大約需要幾分鐘？</label><input type="text" inputmode="numeric" id="min" autocomplete="off" placeholder="例如：10"></div>
+      </div>
+      <label class="fld" for="about">正在研究什麼？用參與者看得懂的話寫</label><input type="text" id="about" autocomplete="off" placeholder="例如：消費者對網紅貼文的看法">
+      <p class="soft" id="deb" hidden>如果先說出完整目的會影響受測者的反應，要在送審時說明理由，並在實驗結束後告訴受測者真正的目的。</p>
+      <label class="fld" for="inv">為什麼邀請對方？（選填）</label><input type="text" id="inv" autocomplete="off" placeholder="例如：您最近三個月看過網紅的貼文">
+      <label class="fld" for="act">請對方做什麼？</label><input type="text" id="act" autocomplete="off" placeholder="例如：看一則貼文並回答問題">
+      <label class="fld" for="risk">可能的風險或不舒服？</label><input type="text" id="risk" autocomplete="off" placeholder="例如：部分題目詢問消費習慣，您可能會覺得不自在">
+      <label class="fld" for="pay">報酬（選填，沒有就空白）</label><input type="text" id="pay" autocomplete="off" placeholder="例如：完成後可以獲得 100 元禮券">
+      <label class="fld" for="keep" id="keepL">怎麼做到？</label><input type="text" id="keep" autocomplete="off">
+      <div class="names">
+        <div><label class="fld" for="see">誰可以看到資料？</label><input type="text" id="see" autocomplete="off" placeholder="例如：研究者與指導教授"></div>
+        <div><label class="fld" for="dur">資料保存多久？</label><input type="text" id="dur" autocomplete="off" placeholder="例如：到畢業後一年"></div>
+      </div>
+      <label class="fld" for="contact">有問題時，聯絡誰？</label><input type="text" id="contact" autocomplete="off" placeholder="姓名與學校的 Email">
+    </div>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">組成初稿</button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">研究設計初稿</h2>
+    <p>這是依照前面內容組成的初稿，請用自己的話修改。</p>
+    <p class="note" id="stP" hidden>前面的內容改過，但是這一段保留了您修改的文字。要換成新的內容，請按「重新組成」。</p>
+    <label class="sr" for="para">研究設計初稿</label><textarea id="para" style="min-height:300px"></textarea>
+    <div class="row gap"><button type="button" id="cpP">複製研究設計</button><button type="button" id="reP">重新組成</button></div>
+    <div id="conBox">
+      <h3 style="margin-top:24px"><label for="con">同意書初稿</label></h3>
+      <p class="soft">放在問卷第一頁，或訪談開始之前。正式的同意書請依學校的格式。</p>
+      <p class="note" id="stC" hidden>前面的內容改過，但是這一段保留了您修改的文字。要換成新的內容，請按「重新組成」。</p>
+      <textarea id="con" style="min-height:240px"></textarea>
+      <div class="row gap"><button type="button" id="cpC">複製同意書</button><button type="button" id="reC">重新組成</button></div>
+    </div>
+    <h3 style="margin-top:24px">蒐集資料前的自我檢查</h3>
+    <p class="soft">逐項確認，全部勾選才算完成。</p>
+    <div id="checks"></div>
+    <details id="aiBox"></details>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202612282345"></script>
+<script src="../check.js?v=202612282345"></script>
+<script src="./method.js?v=202612282345"></script>
+<script src="../folder.js?v=202612282345"></script>
+<script src="../newver.js"></script>
+</body>
+</html>

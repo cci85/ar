@@ -11,7 +11,7 @@ const Record = (() => {
     B.push({ t: "h0", x: "研究紀錄" }); p("姓名：　　　　　　　　學號：");
     if (c.done) { h("（一）確認後的研究問題"); p(c.rq); kv("決定", ["維持原本的問題", "修改原本的問題", "改做新的問題"][c.dec]); kv("根據的文獻", c.based); await fig(c.frame, "研究架構圖"); }
     let nh = c.done ? 1 : 0; const no = () => `（${["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四"][nh++]}）`;
-    if (d.topic || !(d.sampling || d.intro)) { h(no() + "選題"); kv("感興趣的主題", S.topic);
+    if (d.topic || !(d.sampling || d.intro || d.method)) { h(no() + "選題"); kv("感興趣的主題", S.topic);
     if (S.qs && S.ans) tab("選題的作答與理由", ["題目", "我的選擇", "理由"], S.qs.map((q, i) => { const a = S.ans[i] || {}; return [q.q, a.p === 4 ? "我不確定" : a.p === 5 ? a.own : a.p == null ? "" : `${L[a.p]} ${q.opts[a.p].t}`, a.why]; }));
     kv("暫定的研究問題", r.rq); kv("研究問題（英文）", r.rqEn); kv("研究情境", r.ctx); kv("值得做的理由", r.why); if (!c.done) await fig(S.frame, "暫定的研究架構圖"); }
     if (k.res) { h(no() + "關鍵字"); kv("英文關鍵字", k.res.en); kv("中文關鍵字", k.res.zh); kv("Google Scholar 檢索字串", k.res.gs); kv("加上自變數的檢索字串", k.res.gsx); kv("中文資料庫", k.res.db); if ((l.kws || []).length) kv("搜尋時發現的關鍵字", l.kws.join("；")); }
@@ -26,6 +26,13 @@ const Record = (() => {
       const ch = y.h.map((x, i) => y.fin[i].dec === 1 && x.t.trim() !== f[i].t.trim() ? `H${i + 1} 原本寫的是：${x.t}` : "").filter(Boolean); p(...ch);
       p(`H${y.pi + 1} 的推導段落：`, y.para, `H${y.pi + 1}：${f[y.pi].t}`);
     }
+    const g = d.method || {}, ai = (x, cap, f) => { if ((x.ai || []).length) tab(cap, ["位置", "原句", "問題", "決定"], x.ai.map(i => [f ? f(i.n) : i.n, i.s, i.q, ["要修改", "不修改"][i.dec] || "尚未決定"])); };   // 研究方法設計
+    if (t(g.para) || t(g.why)) {
+      h(no() + "研究方法設計");
+      if (t(g.para)) p(g.para); else { kv("使用的方法", ["量化研究", "質化研究", "混合方法"][g.kind]); kv("選擇的理由", g.why); kv("量化研究問題", g.kind === 1 ? "" : g.rqN); kv("質化研究問題", g.kind ? g.rqL : ""); }
+      if (t(g.con) && (g.tools || []).some(x => x !== 4)) { h(no() + "同意書初稿"); p(g.con); }
+      if (t(g.para)) ai(g, "AI 對研究方法設計的檢查與我的決定");
+    }
     const a = d.sampling || {};   // 抽樣說明
     if (t(a.who) || t(a.para)) {
       h(no() + "抽樣說明"); if (!c.done && !t(r.rq)) kv("研究問題", a.rq);
@@ -35,7 +42,7 @@ const Record = (() => {
     if (t(w.para) || t(w.scope) || t(w.now)) {
       h(no() + "緒論初稿"); if (!c.done && !t(r.rq) && !t(a.rq)) kv("研究問題", w.rq);
       if (t(w.para)) p(w.para); else { kv("研究對象", w.who); kv("研究範圍", w.scope); kv("不包含", w.out); kv("已經知道的", w.known); kv("文獻", w.knownRef); kv("不一致或較少研究的", w.gap); kv("文獻", w.gapRef); kv("研究背景", w.now); kv("理論上的幫助", w.th); kv("實務上的幫助", w.pr); }
-      if (t(w.para) && (w.ai || []).length) tab("AI 對緒論的檢查與我的決定", ["段落", "原句", "問題", "決定"], w.ai.map(x => [`第${x.n}段`, x.s, x.q, ["要修改", "不修改"][x.dec] || "尚未決定"]));
+      if (t(w.para)) ai(w, "AI 對緒論的檢查與我的決定", n => `第${n}段`);
     }
     return { B, T, F };
   }
