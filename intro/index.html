@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>緒論寫作｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612282330">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>緒論寫作</h1>
+  <p class="lede">先寫研究目的，再往回推不足與背景，最後組成四段緒論初稿。配合講義主題 4。</p>
+  <ol class="stages four" id="stages"><li>1 目的與範圍</li><li>2 不足</li><li>3 背景與重要性</li><li>4 初稿與檢查</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">這個研究要做什麼？</h2>
+    <p class="soft">緒論最後才會寫到研究目的，但是要最先決定。目的確定了，才知道前面需要交代什麼。</p>
+    <label class="fld" for="rq">研究問題</label><textarea class="short" id="rq" placeholder="例如：網紅的自我揭露是否透過知覺真實性影響消費者的購買意願？"></textarea>
+    <p class="soft" id="vars" hidden></p>
+    <p class="note" id="lean" hidden></p>
+    <label class="fld" for="who">研究對象是誰？</label><input type="text" id="who" autocomplete="off" placeholder="例如：追蹤生活類網紅的台灣成年消費者">
+    <label class="fld" for="scope">以什麼為範圍？可以是平台、產品、地區或時間</label><input type="text" id="scope" autocomplete="off" placeholder="例如：Instagram 的圖文貼文">
+    <label class="fld" for="out">不包含什麼？（選填）</label><input type="text" id="out" autocomplete="off" placeholder="例如：直播與短影音">
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x0">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">過去的研究還缺什麼？</h2>
+    <p class="live"><span class="soft">我的研究問題</span><br><b class="rqNow"></b></p>
+    <label class="fld" for="known">已經知道什麼？</label><textarea class="short" id="known" placeholder="例如：在美妝與食品領域，網紅分享缺點可以提高消費者的知覺真實性"></textarea>
+    <label class="fld" for="knownRef">根據哪些文獻？</label><input type="text" id="knownRef" autocomplete="off" placeholder="作者（年份）；作者（年份）"><div class="row gap" id="knownPick"></div>
+    <label class="fld" for="gap">哪裡不一致，或較少研究？</label><textarea class="short" id="gap" placeholder="例如：在 3C 產品中，這種做法並沒有提高購買意願，因此還不清楚自我揭露為什麼會影響購買意願"></textarea>
+    <label class="fld" for="gapRef">根據哪些文獻？</label><input type="text" id="gapRef" autocomplete="off" placeholder="作者（年份）；作者（年份）"><div class="row gap" id="gapPick"></div>
+    <p class="soft gap">寫別人也會在意的理由，不寫「我自己很有興趣」。還沒找到文獻可以先空白，初稿會標示「【待補文獻】」，補上才能完成。</p>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">上一步</button><button type="button" class="main" id="x1">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1">讀者要先知道什麼？研究有什麼幫助？</h2>
+    <div class="live" id="old" hidden></div>
+    <h3 style="margin-top:20px">研究背景</h3>
+    <label class="fld" for="now">這個主題現在的情況是什麼？</label><textarea class="short" id="now" placeholder="例如：愈來愈多消費者透過網紅認識產品，許多網紅除了推薦產品，也會分享自己的缺點和失敗經驗"></textarea>
+    <p class="soft">第一句就談到自己的主題，不要從網路或廣告的歷史寫起。</p>
+    <label class="fld" for="nowRef">根據哪些文獻或資料？（選填）</label><input type="text" id="nowRef" autocomplete="off" placeholder="作者（年份）；作者（年份）"><div class="row gap" id="nowPick"></div>
+    <h3>研究重要性</h3>
+    <label class="fld" for="th">在理論上有什麼幫助？</label><textarea class="short" id="th" placeholder="例如：本研究檢驗知覺真實性的中介效果，有助於說明自我揭露影響購買意願的原因"></textarea>
+    <label class="fld" for="pr">在實務上可以幫助誰、做什麼決定？</label><textarea class="short" id="pr" placeholder="例如：研究結果可以協助品牌判斷，在什麼情況下適合請網紅分享自己的缺點"></textarea>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">組成初稿</button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">緒論初稿</h2>
+    <p>這是依照前面內容組成的初稿，請用自己的話修改。四段依序是：</p>
+    <dl class="terms">
+      <div><dt>第1段</dt><dd>建立研究領域：研究背景</dd></div>
+      <div><dt>第2段</dt><dd>指出不足：研究動機</dd></div>
+      <div><dt>第3段</dt><dd>說明本研究：研究目的與研究範圍</dd></div>
+      <div><dt>第4段</dt><dd>說明本研究的價值：研究重要性</dd></div>
+    </dl>
+    <p class="note gap" id="stale" hidden>前面的內容改過，但是初稿保留了您修改的文字。要換成新的內容，請按「重新組成」。</p>
+    <label class="sr" for="para">緒論初稿</label><textarea id="para" style="min-height:420px"></textarea>
+    <div class="row gap"><button type="button" id="cp">複製初稿</button><button type="button" id="re">重新組成</button></div>
+    <p class="note gap" id="todo" hidden></p>
+    <h3 style="margin-top:24px">自我檢查</h3>
+    <p class="soft">逐項確認，全部勾選才算完成。</p>
+    <div id="checks"></div>
+    <details id="aiBox"><summary>請 AI 檢查（選用，不做也可以完成）</summary>
+      <p class="soft gap">AI 只指出問題，不會替您改寫。AI 也可能出錯，要不要修改由您決定。</p>
+      <h3>① 複製 Prompt</h3><button type="button" id="cpAi">複製 Prompt</button>
+      <p class="err" id="e4" aria-live="polite"></p>
+      <h3>② 貼到 AI 對話</h3><p class="soft" id="links"></p>
+      <h3><label for="paste">③ 把整段回覆貼回來</label></h3><textarea class="short" id="paste" placeholder="第2段；…；…；"></textarea>
+      <div class="row gap"><button type="button" id="readAi">查看檢查結果</button></div>
+      <p class="err" id="e5" aria-live="polite"></p>
+      <div id="found"></div>
+      <details><summary>查看 Prompt</summary><pre id="pre"></pre></details>
+    </details>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+    <p class="soft gap">研究方法與結果完成之後，請再回來修改緒論，讓前後一致。</p>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202612282330"></script>
+<script src="./intro.js?v=202612282330"></script>
+<script src="../folder.js?v=202612282330"></script>
+<script src="../newver.js"></script>
+</body>
+</html>

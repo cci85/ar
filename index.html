@@ -6,13 +6,13 @@
 <title>學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css?v=202612252030">
+<link rel="stylesheet" href="./style.css?v=202612282330">
 </head>
 <body>
 <main>
   <p class="eyebrow">研究方法</p>
   <h1>學術研究工具箱</h1>
-  <p class="lede">先寫下暫定的研究問題，讀過文獻後再確認或修正。「選題與文獻」依照六個步驟進行，「研究設計」的頁面可以單獨使用。</p>
+  <p class="lede">先寫下暫定的研究問題，讀過文獻後再確認或修正。「選題與文獻」依照六個步驟進行，「研究設計」與「論文寫作」的頁面可以單獨使用。</p>
   <div class="resume row" id="resume" hidden><p id="resumeText"></p><a class="btn main" id="resumeGo" href="./topic/">繼續上次進度</a></div>
   <h2 class="phase">選題與文獻</h2>
   <ol class="steps">
@@ -25,6 +25,8 @@
   </ol>
   <h2 class="phase">研究設計</h2>
   <a class="tool" href="./sampling/"><strong>抽樣說明</strong><span>說明研究誰、怎麼找到他們，組成「研究對象與抽樣」初稿。</span><em id="stSam">未開始</em></a>
+  <h2 class="phase">論文寫作</h2>
+  <a class="tool" href="./intro/"><strong>緒論寫作</strong><span>從研究目的往回推，組成四段緒論初稿。</span><em id="stInt">未開始</em></a>
   <section class="extra">
     <h2>隨時可用</h2>
     <a class="tool" href="./diagram/"><strong>研究架構圖</strong><span>填入變數名稱，自動畫好，可複製或下載圖片。</span></a>
@@ -45,7 +47,7 @@
 <script src="./core.js?v=202612231200"></script>
 <script src="./frame.js?v=202612231200"></script>
 <script src="./docx-report.js?v=202612231200"></script>
-<script src="./record.js?v=202612252030"></script>
+<script src="./record.js?v=202612282330"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
@@ -59,13 +61,14 @@ function show() {
     c.done ? "已完成" : c.mine ? "進行中" : NO,
     y.done ? "已完成" : (y.h || []).length ? "進行中" : NO];
   $("stSam").textContent = d.sampling ? (d.sampling.done ? "已完成" : "進行中") : NO;
+  $("stInt").textContent = d.intro ? (d.intro.done ? "已完成" : "進行中") : NO;
   s.forEach((x, i) => { $("st" + (i + 1)).textContent = x; });
   const last = s.map(x => x !== NO).lastIndexOf(true); $("resume").hidden = last < 0; if (last < 0) return;
   const at = s[last] === "已完成" && last < 5 ? last + 1 : last;   // 最後做到的那一步完成了，就接下一步
   $("resumeGo").href = ["./topic/", "./keywords/", "./literature/", "./compare/", "./conclusion/", "./hypothesis/"][at];
   $("resumeText").textContent = c.done ? "確認後的研究問題：" + c.rq : t.done && t.result ? "暫定的研究問題：" + t.result.rq : `第${at + 1}步 ${["選題", "關鍵字", "文獻與 Zotero", "文獻比較表", "文獻結論", "假說推導"][at]}：${s[at]}`;
 }
-$("rec").onclick = async () => { const d = AR.load(); if (!(d.topic || {}).done && !(d.sampling || {}).done) return say("完成第1步或「抽樣說明」之後，才有研究紀錄可以下載。"); try { await Record.download(); say("已下載 Word 研究紀錄。", true); } catch (e) { say("無法產生 Word 檔，請換一個瀏覽器再試。"); } };
+$("rec").onclick = async () => { const d = AR.load(); if (!(d.topic || {}).done && !(d.sampling || {}).done && !(d.intro || {}).done) return say("完成第1步、「抽樣說明」或「緒論寫作」之後，才有研究紀錄可以下載。"); try { await Record.download(); say("已下載 Word 研究紀錄。", true); } catch (e) { say("無法產生 Word 檔，請換一個瀏覽器再試。"); } };
 $("dl").onclick = () => { if (!Object.keys(AR.load()).length) return say("目前還沒有進度可以下載。"); AR.download(); say("已下載進度檔。", true); };
 $("up").onclick = () => $("file").click();
 $("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const ok = await AR.read(f); if (ok) await Folder.replace(); show(); say(ok ? "已讀取進度。" : "這不是學術研究工具箱的進度檔。", ok); };
@@ -76,7 +79,7 @@ $("clr").onclick = async () => {
 };
 show(); window.addEventListener("pageshow", show);
 </script>
-<script src="./folder.js?v=202612252030"></script>
+<script src="./folder.js?v=202612282330"></script>
 <script src="./newver.js"></script>
 </body>
 </html>
