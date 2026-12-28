@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>問卷設計｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612290010">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>問卷設計</h1>
+  <p class="lede">先寫清楚變數的定義，再找量表、寫題項，最後檢查定義和題項有沒有對應。配合講義主題 8。</p>
+  <section class="card" style="margin-bottom:18px">
+    <h2>本頁使用的論文例子</h2>
+    <p>Liu, X., &amp; Zheng, X. (2024). The persuasive power of social media influencers in brand credibility and purchase intention. <i>Humanities and Social Sciences Communications</i>, <i>11</i>, Article 15. <a href="https://doi.org/10.1057/s41599-023-02512-1" target="_blank" rel="noopener">https://doi.org/10.1057/s41599-023-02512-1</a></p>
+    <div class="row"><a class="btn" href="./Liu_Zheng_2024.pdf" download="Liu_Zheng_2024.pdf">下載論文 PDF</a></div>
+    <p class="soft gap">這篇論文採用 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權，PDF 是出版社的原始檔案。本頁的中文定義與題項由網站整理和翻譯，不是論文實際使用的中文問卷。要使用這份量表，請回到原文自行翻譯。</p>
+  </section>
+  <ol class="stages four" id="stages"><li>1 變數與定義</li><li>2 題項</li><li>3 其他題目與說明</li><li>4 對應表與檢查</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">每個變數是什麼意思？</h2>
+    <div class="live" id="rqBox" hidden><p><span class="soft">我的研究問題</span><br><b id="rqNow"></b></p></div>
+    <p class="gap">只有「用題目測量」的變數，才需要寫定義和題項。定義要根據文獻，不能只憑自己的感覺。</p>
+    <details class="learn"><summary>看論文怎麼寫：定義</summary>
+      <dl class="terms">
+        <div><dt>變數</dt><dd>網紅真實性（influencer authenticity）</dd></div>
+        <div><dt>概念性定義</dt><dd>追蹤者認為網紅忠於自己，並且出於內在動機創作內容的程度。<br><span class="soft">論文用一段文字說明，並引用 Vannini &amp; Franzese (2008) 與 Jun &amp; Yi (2020)。這一句是網站整理的。</span></dd></div>
+        <div><dt>定義的重點</dt><dd>① 忠於自己　② 出於內在動機</dd></div>
+      </dl>
+    </details>
+    <div id="vars"></div>
+    <div class="row gap"><button type="button" id="addV">＋ 增加變數</button></div>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x0">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">用哪些題目測量？</h2>
+    <p>優先使用文獻中已經驗證過的量表。改編時，只調整對象和情境，保留原來的意思。</p>
+    <details class="learn"><summary>看論文怎麼寫：量表與題項</summary>
+      <dl class="terms">
+        <div><dt>量表出處</dt><dd>Ilicic &amp; Webster (2016)，共 4 題</dd></div>
+        <div><dt>量表點數</dt><dd>七點，1 = 非常不同意，7 = 非常同意</dd></div>
+        <div><dt>翻譯</dt><dd>英文題項翻成中文，再回譯，確認意思相同</dd></div>
+        <div><dt>題項 1</dt><dd>即使受到批評或拒絕，這位網紅仍然照自己的價值觀行事。</dd></div>
+        <div><dt>題項 2</dt><dd>這位網紅在親近的關係中，重視坦誠。</dd></div>
+        <div><dt>題項 3</dt><dd>整體來說，這位網紅很重視別人是否了解真正的他。</dd></div>
+        <div><dt>題項 4</dt><dd>無論在什麼情況下，我相信這位網紅都會做自己。</dd></div>
+      </dl>
+    </details>
+    <div id="pts"></div><p class="soft">優先使用原始量表的點數。同一份問卷的點數盡量一致。</p>
+    <div class="names">
+      <div><label class="fld" for="lo">最低分的文字</label><input type="text" id="lo" autocomplete="off"></div>
+      <div><label class="fld" for="hi">最高分的文字</label><input type="text" id="hi" autocomplete="off"></div>
+    </div>
+    <div id="score"></div>
+    <div id="scales"></div>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">上一步</button><button type="button" class="main" id="x1">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1">問卷還需要什麼？</h2>
+    <label class="fld" for="title">問卷標題</label><input type="text" id="title" autocomplete="off" placeholder="例如：社群貼文閱讀經驗調查">
+    <p class="note gap" id="wT" hidden></p>
+    <label class="fld" for="filter">過濾題（選填），一行寫一題</label><textarea class="short" id="filter" placeholder="例如：過去三個月，你看過網紅推薦產品的貼文嗎？（是、否）"></textarea>
+    <p class="soft">放在問卷最前面。不符合條件的人，直接結束填答。</p>
+    <details class="learn"><summary>看論文怎麼做：過濾題</summary><p class="gap">論文收回 527 份問卷，其中 263 人沒有追蹤網紅，48 人沒有通過注意力檢核，都不列入分析，最後使用 216 份。</p></details>
+    <label class="fld" for="basic">基本資料（選填），一行寫一題</label><textarea class="short" id="basic" placeholder="例如：性別（男、女、其他、不願意回答）"></textarea>
+    <p class="soft">選項不能重疊，也要包含所有可能的答案。例如「20–29 歲」「30–39 歲」，不要寫「20–30 歲」「30–40 歲」。只問研究需要的資料。</p>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">產生對應表</button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">構念與題項對應表</h2>
+    <p>逐列檢查：題項是不是在問這個重點？有沒有重點沒有題項？</p>
+    <p class="note" id="gapNote" hidden></p>
+    <div class="scroll" id="map" tabindex="0" role="region" aria-label="構念與題項對應表"></div>
+    <details class="learn"><summary>用論文的例子練習檢查</summary>
+      <p class="gap">網紅真實性的定義有兩個重點：① 忠於自己，② 出於內在動機。請對照第 2 階段的 4 個題項，哪一個重點沒有直接的題項？</p>
+      <details><summary>看答案</summary><p class="gap">「出於內在動機」沒有直接的題項。4 個題項問的是忠於自己、坦誠，以及重視別人了解真正的他。這是網站對照之後的看法，不是論文寫的。遇到這種情況，可以回頭修改定義，或尋找更符合定義的量表。</p></details>
+    </details>
+    <h3 style="margin-top:24px"><label for="para">「變數測量」初稿</label></h3>
+    <p class="soft">依照前面內容組成，請用自己的話修改。</p>
+    <p class="note" id="stale" hidden>前面的內容改過，但是這一段保留了您修改的文字。要換成新的內容，請按「重新組成」。</p>
+    <textarea id="para" style="min-height:260px"></textarea>
+    <div class="row gap"><button type="button" id="cpP">複製變數測量</button><button type="button" id="re">重新組成</button></div>
+    <details class="learn"><summary>看論文的例子寫成段落</summary>
+      <p class="gap">網紅真實性是指追蹤者認為網紅忠於自己，並且出於內在動機創作內容的程度。本研究採用 Ilicic &amp; Webster (2016) 的 4 個題項，以李克特七點量表測量（1 = 非常不同意，7 = 非常同意）。題項由英文翻譯為中文，並經過回譯確認意思相同。</p>
+      <p class="soft">這是網站依論文內容寫的示範。論文沒有說明 4 題怎麼合成一個分數，您的論文要寫清楚，例如「以 4 題的平均數作為分數」。</p>
+    </details>
+    <h3 style="margin-top:24px">問卷題目</h3>
+    <p class="soft">題目旁邊不顯示變數名稱，避免受測者猜到研究目的。可以複製後貼到 Google 表單或 Word。</p>
+    <pre id="quiz"></pre>
+    <div class="row gap"><button type="button" id="cpQ">複製問卷題目</button></div>
+    <h3 style="margin-top:24px">問卷發放前的自我檢查</h3>
+    <p class="soft">「預試」以外的項目都勾選之後，就可以先按「完成」，首頁會顯示「待預試」。做完預試再回來勾選最後一項。</p>
+    <div id="checks"></div>
+    <details class="learn"><summary>預試怎麼做？</summary>
+      <ol class="do gap">
+        <li>請指導教授或熟悉主題的人，對照定義檢查題項。</li>
+        <li>請幾位和正式受測者相似的人試填，問他們：這一題在問什麼？有沒有看不懂的詞？有沒有找不到適合的選項？填完花了多少時間？</li>
+        <li>修改題目後，再找一小群人試填，用 Stata 做信度分析。反向題要先反轉。商管研究通常以 Cronbach's α 0.70 以上作為參考標準。</li>
+        <li>參加過預試的人，不要放進正式樣本。</li>
+      </ol>
+      <p class="soft">論文的例子：請 50 人預試，修改不清楚的題目。正式資料中，網紅真實性的 Cronbach's α 是 .833。</p>
+    </details>
+    <details id="aiBox"></details>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202612290010"></script>
+<script src="../check.js?v=202612290010"></script>
+<script src="./survey.js?v=202612290010"></script>
+<script src="../folder.js?v=202612290010"></script>
+<script src="../newver.js"></script>
+</body>
+</html>
