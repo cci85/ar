@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>選擇分析方法｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612290100">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>選擇分析方法</h1>
+  <p class="lede">依研究問題和資料選出分析方法，填好路徑和變數，就能產生可以直接跑的 Stata 和 R 指令檔。配合講義主題 10–20。</p>
+  <ol class="stages four" id="stages"><li>1 研究問題</li><li>2 資料的樣子</li><li>3 產生指令檔</li><li>4 分析方法與檢查</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">這次分析要做什麼？</h2>
+    <div class="live" id="rqBox" hidden></div>
+    <p class="gap">一次選一種。有好幾個分析時，做完一個再回來做下一個。</p>
+    <div id="goals"></div>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x0">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">資料是什麼樣子？</h2>
+    <div id="qs"></div>
+    <div class="live" id="tip" aria-live="polite" hidden></div>
+    <p class="soft gap">請在看到結果之前就選好方法。不能因為結果不顯著，才換另一種方法。</p>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">上一步</button><button type="button" class="main" id="x1">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1" id="mName"></h2>
+    <div id="intro"></div>
+    <div id="app">
+      <div class="row gap"><button type="button" id="demo">用練習資料試一次</button><a class="btn" id="demoDl" hidden></a></div>
+      <p class="soft gap" id="demoNote" hidden></p>
+      <h3 style="margin-top:20px">資料在哪裡？</h3>
+      <label class="fld" for="dir">資料夾路徑</label><input type="text" id="dir" autocomplete="off" placeholder="例如：D:\我的論文\資料">
+      <p class="soft">在檔案總管打開資料夾，點一下上方的網址列，就可以複製路徑。</p>
+      <div class="names">
+        <div><label class="fld" for="file">資料檔名</label><input type="text" id="file" autocomplete="off" placeholder="例如：mydata.xlsx"></div>
+        <div><label class="fld" for="sheet">工作表名稱（選填，空白時用第一個）</label><input type="text" id="sheet" autocomplete="off"></div>
+      </div>
+      <h3 style="margin-top:20px">用哪些變數？</h3>
+      <p class="soft">填資料檔第一列的變數名稱，大小寫要相同。多個變數用空格隔開，連號可以寫成 pi1-pi4。</p>
+      <div id="fields"></div>
+      <details id="more"><summary>題項要先平均，或有反向題、類別變數？</summary>
+        <label class="fld" for="mean">平均成一個分數（選填），一行寫一個</label><textarea class="short" id="mean" placeholder="pi = pi1-pi4&#10;au = au1-au4"></textarea>
+        <p class="soft">等號左邊是新的變數名稱，填好之後，上面的欄位就能使用這個名稱。</p>
+        <div class="names">
+          <div><label class="fld" for="rev">反向題（選填）</label><input type="text" id="rev" autocomplete="off" placeholder="例如：au4"></div>
+          <div><label class="fld" for="pt">量表的最高點數</label><input type="text" inputmode="numeric" id="pt" autocomplete="off" placeholder="例如：7"></div>
+        </div>
+        <label class="fld" for="cats">三類以上的類別變數（選填）</label><input type="text" id="cats" autocomplete="off" placeholder="例如：edu income">
+        <p class="soft">例如教育程度編碼為 1、2、3。只有兩類、編碼為 0 和 1 的變數不必填。</p>
+        <label class="fld" for="lab">變數的中文名稱（選填），一行寫一個</label><textarea class="short" id="lab" placeholder="pi = 購買意願&#10;au = 網紅真實性"></textarea>
+        <p class="soft">用在第 4 階段的論文段落。</p>
+      </details>
+      <p class="err" id="e2" aria-live="polite"></p>
+      <button type="button" class="main" id="make">產生指令檔</button>
+      <div id="out" hidden>
+        <h3 style="margin-top:24px">選擇軟體</h3>
+        <div id="soft"></div>
+        <ol class="do gap" id="how"></ol>
+        <pre id="cmd"></pre>
+        <div class="row gap"><button type="button" class="main" id="dlS">下載指令檔</button><button type="button" id="cpC">複製執行指令</button><button type="button" id="cpS">複製整個指令檔</button></div>
+        <p class="err" id="e4" aria-live="polite"></p>
+        <details><summary>查看指令檔</summary><pre id="code"></pre></details>
+        <h3 style="margin-top:20px">報表要看什麼？</h3>
+        <ul class="do" id="see"></ul>
+      </div>
+    </div>
+    <div class="row between" style="margin-top:20px"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">「資料分析方法」初稿</h2>
+    <p>這是依照前面內容組成的初稿，請用自己的話修改。</p>
+    <p class="note" id="stale" hidden>前面的內容改過，但是這一段保留了您修改的文字。要換成新的內容，請按「重新組成」。</p>
+    <label class="sr" for="para">資料分析方法初稿</label><textarea id="para" style="min-height:220px"></textarea>
+    <div class="row gap"><button type="button" id="cp">複製初稿</button><button type="button" id="re">重新組成</button></div>
+    <h3 style="margin-top:24px">自我檢查</h3>
+    <p class="soft" id="ckNote"></p>
+    <div id="checks"></div>
+    <details id="aiBox"></details>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" id="next">再做一個分析</button><button type="button" class="main" id="done">完成</button></span></div>
+    <div id="listBox" hidden><h3 style="margin-top:20px">已經完成的分析</h3><ul class="review" id="list"></ul></div>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202612290100"></script>
+<script src="../check.js?v=202612290100"></script>
+<script src="./gen.js?v=202612290100"></script>
+<script src="./info.js?v=202612290100"></script>
+<script src="./analysis.js?v=202612290100"></script>
+<script src="../folder.js?v=202612290100"></script>
+<script src="../newver.js"></script>
+</body>
+</html>

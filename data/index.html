@@ -6,7 +6,7 @@
 <title>練習資料｜學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=202612290010">
+<link rel="stylesheet" href="../style.css?v=202612290100">
 </head>
 <body>
 <nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
@@ -24,6 +24,7 @@
     <div class="kw"><b>rm18.xlsx</b><p>12 篇虛構研究的人數、平均數與標準差，不是真實文獻。用於主題 18 的統合分析。</p><a class="btn" href="./rm18.xlsx" download>下載統合分析資料</a></div>
     <div class="kw"><b>rm19.xlsx</b><p>12 次虛構訪談的引文、新增編碼數，以及兩位編碼者的結果。用於主題 19 的質化資料編碼。</p><a class="btn" href="./rm19.xlsx" download>下載質化編碼資料</a></div>
     <div class="kw"><b>rm20.xlsx</b><p>40 位網紅，每位 5 篇虛構貼文，共 200 篇，另有 100 篇的人工判斷結果。用於主題 20 的文本分析。</p><a class="btn" href="./rm20.xlsx" download>下載文本分析資料</a></div>
+    <div class="kw"><b>liu_sim.xlsx</b><p>216 份模擬問卷，依 <a href="https://doi.org/10.1057/s41599-023-02512-1" target="_blank" rel="noopener">Liu &amp; Zheng (2024)</a> 公布的人數、相關係數與信度產生，不是論文的原始資料，也不能引用。用於「<a href="../analysis/">選擇分析方法</a>」的練習，變數說明在檔案的第二個工作表。</p><a class="btn" href="./liu_sim.xlsx" download>下載網紅論文模擬資料</a></div>
     <p class="soft gap">可以用 Stata、jamovi、SPSS 或 R 開啟。因素分析也可以直接上傳到<a href="https://cci85.github.io/mr/factor-analysis/">行銷研究工具箱的「因素分析」</a>。</p>
   </section>
 
@@ -111,7 +112,7 @@ list.querySelectorAll("button").forEach(b => b.addEventListener("click", async (
   say(ok ? "" : "無法複製，請改用下載。"); if (ok) { b.textContent = "已複製"; setTimeout(() => { b.textContent = "複製指令"; }, 2000); }
 }));
 </script>
-<script src="../folder.js?v=202612290010"></script>
+<script src="../folder.js?v=202612290100"></script>
 <script src="../newver.js"></script>
 </body>
 </html>
