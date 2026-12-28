@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>引用核對｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612290200">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>引用核對</h1>
+  <p class="lede">全文寫完之後，核對文內引用和參考文獻是不是一對一對應。配合講義主題 21。</p>
+  <ol class="stages three" id="stages"><li>1 貼上內容</li><li>2 核對結果</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">貼上論文的內容</h2>
+    <p class="soft">內容只在您的瀏覽器裡處理，不會上傳，也不會存檔。只保存找到的引用和核對結果。</p>
+    <label class="fld" for="body">論文內文（不含參考文獻）</label><textarea id="body" style="min-height:220px" placeholder="從第一章到最後一章，全部貼上。"></textarea>
+    <label class="fld" for="refs">參考文獻</label><textarea id="refs" style="min-height:220px" placeholder="一筆一行，全部貼上。"></textarea>
+    <p class="soft">可以辨認 APA 格式的引用，例如「Midway（2020）」「（Midway, 2020）」「許永明與黃芳文（2015）」。</p>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="see" hidden>查看上次的結果</button><button type="button" class="main" id="go">開始核對</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">核對結果</h2>
+    <div class="live" id="sum"></div>
+    <p class="soft gap" id="tip">網站可能認錯，請對照原文逐筆確認。修改論文之後，可以重新貼上再核對一次。</p>
+    <div id="issues"></div>
+    <div id="secBox" hidden><h3 style="margin-top:24px">二手引用</h3><p class="soft">參考文獻只列您真正讀過的那一篇。找得到原文時，請讀原文並直接引用。</p><ul class="do" id="sec"></ul></div>
+    <details><summary>查看所有找到的引用</summary><ul class="do gap" id="all"></ul></details>
+    <h3 style="margin-top:24px">這些文獻真的存在嗎？</h3>
+    <p>網站只比對作者和年份，不能確認文獻是真的。使用 AI 找文獻時，每一篇都要做這三件事：</p>
+    <ol class="do"><li>用 DOI 或篇名搜尋，確認文獻真的存在。</li><li>核對作者、年份、期刊名稱與卷期。</li><li>閱讀原文，確認它真的說了您要引用的內容。</li></ol>
+    <p class="soft">再問一次 AI「這篇是真的嗎」，不能代替這三個步驟。</p>
+    <h3 style="margin-top:24px">自我檢查</h3>
+    <div id="checks"></div>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">重新貼上</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202612290200"></script>
+<script src="./parse.js?v=202612290200"></script>
+<script src="./cite.js?v=202612290200"></script>
+<script src="../folder.js?v=202612290200"></script>
+<script src="../newver.js"></script>
+</body>
+</html>

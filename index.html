@@ -6,7 +6,7 @@
 <title>學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css?v=202612290130">
+<link rel="stylesheet" href="./style.css?v=202612290200">
 </head>
 <body>
 <main>
@@ -31,10 +31,12 @@
   <a class="tool" href="./analysis/"><strong>選擇分析方法</strong><span>選出適合的方法，產生可以直接跑的 Stata 和 R 指令檔。</span><em id="stAna">未開始</em></a>
   <h2 class="phase">論文寫作</h2>
   <a class="tool" href="./intro/"><strong>緒論寫作</strong><span>從研究目的往回推，組成四段緒論初稿。</span><em id="stInt">未開始</em></a>
+  <a class="tool" href="./result/"><strong>結果寫作</strong><span>核對統計數字，組成結果段落，再檢查表和圖。</span><em id="stRes">未開始</em></a>
   <section class="extra">
     <h2>隨時可用</h2>
     <a class="tool" href="./diagram/"><strong>研究架構圖</strong><span>填入變數名稱，自動畫好，可複製或下載圖片。</span></a>
     <a class="tool" href="./data/"><strong>練習資料</strong><span>下載講義的資料與 Stata 指令，自己重做一次分析。</span></a>
+    <a class="tool" href="./cite/"><strong>引用核對</strong><span>貼上全文，找出文內引用和參考文獻不一致的地方。</span><em id="stCit">未開始</em></a>
   </section>
   <section class="files" aria-label="進度檔">
     <p>沒有連結資料夾時，進度只存在這台電腦的瀏覽器。換電腦或使用共用電腦時，請下載進度檔；離開共用電腦前請清除進度。</p>
@@ -51,7 +53,7 @@
 <script src="./core.js?v=202612231200"></script>
 <script src="./frame.js?v=202612231200"></script>
 <script src="./docx-report.js?v=202612231200"></script>
-<script src="./record.js?v=202612290130"></script>
+<script src="./record.js?v=202612290200"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
@@ -69,13 +71,15 @@ function show() {
   $("stSam").textContent = d.sampling ? (d.sampling.done ? "已完成" : "進行中") : NO;
   $("stAna").textContent = d.plan ? (d.plan.done ? "已完成" : "進行中") : NO;
   $("stInt").textContent = d.intro ? (d.intro.done ? "已完成" : "進行中") : NO;
+  $("stRes").textContent = d.result ? (d.result.done ? "已完成" : "進行中") : NO;
+  $("stCit").textContent = d.cite ? (d.cite.done ? "已完成" : "進行中") : NO;
   s.forEach((x, i) => { $("st" + (i + 1)).textContent = x; });
   const last = s.map(x => x !== NO).lastIndexOf(true); $("resume").hidden = last < 0; if (last < 0) return;
   const at = s[last] === "已完成" && last < 5 ? last + 1 : last;   // 最後做到的那一步完成了，就接下一步
   $("resumeGo").href = ["./topic/", "./keywords/", "./literature/", "./compare/", "./conclusion/", "./hypothesis/"][at];
   $("resumeText").textContent = c.done ? "確認後的研究問題：" + c.rq : t.done && t.result ? "暫定的研究問題：" + t.result.rq : `第${at + 1}步 ${["選題", "關鍵字", "文獻與 Zotero", "文獻比較表", "文獻結論", "假說推導"][at]}：${s[at]}`;
 }
-$("rec").onclick = async () => { const d = AR.load(); if (!(d.topic || {}).done && !["method", "survey", "sampling", "plan", "intro"].some(k => (d[k] || {}).done || (d[k] || {}).ready)) return say("完成第1步，或「研究設計」「資料分析」「論文寫作」的任一頁之後，才有研究紀錄可以下載。"); try { await Record.download(); say("已下載 Word 研究紀錄。", true); } catch (e) { say("無法產生 Word 檔，請換一個瀏覽器再試。"); } };
+$("rec").onclick = async () => { const d = AR.load(); if (!(d.topic || {}).done && !["method", "survey", "sampling", "plan", "intro", "result", "cite"].some(k => (d[k] || {}).done || (d[k] || {}).ready)) return say("完成第1步，或「研究設計」「資料分析」「論文寫作」的任一頁，或「引用核對」之後，才有研究紀錄可以下載。"); try { await Record.download(); say("已下載 Word 研究紀錄。", true); } catch (e) { say("無法產生 Word 檔，請換一個瀏覽器再試。"); } };
 $("dl").onclick = () => { if (!Object.keys(AR.load()).length) return say("目前還沒有進度可以下載。"); AR.download(); say("已下載進度檔。", true); };
 $("up").onclick = () => $("file").click();
 $("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const ok = await AR.read(f); if (ok) await Folder.replace(); show(); say(ok ? "已讀取進度。" : "這不是學術研究工具箱的進度檔。", ok); };
@@ -86,7 +90,7 @@ $("clr").onclick = async () => {
 };
 show(); window.addEventListener("pageshow", show);
 </script>
-<script src="./folder.js?v=202612290130"></script>
+<script src="./folder.js?v=202612290200"></script>
 <script src="./newver.js"></script>
 </body>
 </html>

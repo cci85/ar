@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>結果寫作｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612290200">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>結果寫作</h1>
+  <p class="lede">核對統計數字，組成結果段落，再檢查表和圖。配合講義主題 21。</p>
+  <ol class="stages four" id="stages"><li>1 核對數字</li><li>2 結果段落</li><li>3 表與圖</li><li>4 自我檢查</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">報表的數字對不對？</h2>
+    <label class="chk" style="margin-top:0"><input type="checkbox" id="skip"> 我的研究沒有要核對的統計檢定（例如質化研究、文本分析或統合分析）</label>
+    <div id="num">
+      <label class="fld" for="hs">研究假說，一行寫一個</label><textarea class="short" id="hs" placeholder="網紅的真實性正向影響擬社會關係&#10;擬社會關係正向影響購買意願"></textarea>
+      <p class="soft">依照 H1、H2 的順序寫，不必寫編號。</p>
+      <div id="listBox" hidden><h3 style="margin-top:20px">已經填寫的檢定</h3><ul class="review" id="list"></ul></div>
+      <h3 style="margin-top:20px" id="formT"></h3>
+      <div id="form"></div>
+      <div class="live" id="out" aria-live="polite" hidden></div>
+      <div id="fix"></div>
+      <div class="row gap"><button type="button" id="add">再加一個檢定</button></div>
+      <details class="gap"><summary>看一個真實的例子：把論文的表格改成 APA 格式</summary><div id="ex"></div></details>
+    </div>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x0">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">把結果寫成段落</h2>
+    <h3>樣本與信度</h3>
+    <div id="sampN">
+      <div class="names">
+        <div><label class="fld" for="got">回收幾份？</label><input type="text" inputmode="numeric" id="got" autocomplete="off"></div>
+        <div><label class="fld" for="kept">保留幾份？</label><input type="text" inputmode="numeric" id="kept" autocomplete="off"></div>
+      </div>
+      <label class="fld" for="drop">為什麼刪除？各幾份？（沒有刪除就空白）</label><input type="text" id="drop" autocomplete="off" placeholder="例如：填答太快 5 份、未通過注意力檢核 9 份">
+      <p class="note gap" id="sumW" hidden></p>
+      <label class="fld" for="rel">信度（選填），一行寫一個變數</label><textarea class="short" id="rel" placeholder="變數名稱 .88"></textarea>
+      <label class="fld" for="how">用什麼分析檢驗假說？（選填）</label><input type="text" id="how" autocomplete="off" placeholder="例如：以購買意願為依變數，進行多元迴歸分析">
+    </div>
+    <div id="sampQ"><label class="fld" for="samp">分析了哪些資料？</label><textarea class="short" id="samp" placeholder="例如：本研究共訪談 12 位消費者，整理出 3 個主題"></textarea></div>
+    <h3 style="margin-top:24px">發現與結論</h3>
+    <p class="soft">寫出哪一組比較高，或關係的方向，不要只寫「達顯著水準」。數字會自動接在句子後面。</p>
+    <div id="finds"></div>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <button type="button" class="main" id="mk">組成初稿</button>
+    <div id="draft" hidden>
+      <h3 style="margin-top:24px"><label for="para">結果段落初稿</label></h3>
+      <p>這是依照前面內容組成的初稿，請用自己的話修改。</p>
+      <p class="note" id="stale" hidden>前面的內容改過，但是初稿保留了您修改的文字。要換成新的內容，請按「重新組成」。</p>
+      <textarea id="para" style="min-height:340px"></textarea>
+      <div class="row gap"><button type="button" id="cp">複製初稿</button><button type="button" id="re">重新組成</button></div>
+      <p class="soft">貼到 Word 時，英文的統計符號會自動變成斜體。</p>
+      <p class="err" id="e4" aria-live="polite"></p>
+      <div id="words"></div>
+      <h3>遮住數字，還看得懂嗎？</h3>
+      <p class="soft">下面是遮住統計數字之後的文字。讀者仍然要知道您發現了什麼。</p>
+      <pre id="mask"></pre>
+    </div>
+    <div class="row between" style="margin-top:20px"><button type="button" id="b1">上一步</button><button type="button" class="main" id="x1">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1">不看正文，也看得懂表和圖嗎？</h2>
+    <label class="chk" style="margin-top:0"><input type="checkbox" id="noFig"> 這一章沒有表或圖</label>
+    <div id="figBox">
+      <p class="soft gap">一兩個數字寫在文字裡；數字很多時用表；要看趨勢、差異或交互作用時用圖。同一組數字不要在文字和圖表重複。</p>
+      <div id="figList" hidden><h3 style="margin-top:20px">已經填寫的表和圖</h3><ul class="review" id="fl"></ul></div>
+      <div id="fig"></div>
+      <div class="row gap"><button type="button" id="addF">再加一張</button></div>
+    </div>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">完成前的自我檢查</h2>
+    <p class="note" id="left" hidden></p>
+    <p class="soft">逐項確認，全部勾選才算完成。</p>
+    <div id="checks"></div>
+    <p class="soft">文內引用和參考文獻，請在全文寫完之後用<a href="../cite/">「引用核對」</a>檢查。</p>
+    <details id="aiBox"></details>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202612290200"></script>
+<script src="../check.js?v=202612290200"></script>
+<script src="./stat.js?v=202612290200"></script>
+<script src="./result.js?v=202612290200"></script>
+<script src="../folder.js?v=202612290200"></script>
+<script src="../newver.js"></script>
+</body>
+</html>
