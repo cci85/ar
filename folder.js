@@ -5,7 +5,7 @@
 // 4. 下載的 Word 研究紀錄與研究架構圖，連結資料夾後同時存一份進去。
 // 用法：<script src="../folder.js"></script>，放在頁面程式之後、newver.js 之前。
 const Folder = (() => {
-  const NAME = "學術研究紀錄.md", SYNC = "ar-folder-v1", V = "202612290100";
+  const NAME = "學術研究紀錄.md", SYNC = "ar-folder-v1", V = "202612290130";
   const HAS = typeof window.showDirectoryPicker === "function";
   const base = new URL(".", document.currentScript.src).href, HOME = !document.querySelector("nav.back");
   let dir = null, state = HAS ? "load" : "no", rec = null, note = "", timer = 0, first = true, chain = Promise.resolve();
