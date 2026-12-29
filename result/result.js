@@ -4,18 +4,31 @@
   const all = AR.load(), S = all.result = Object.assign({ stage: 0, i: 0, T: [{}], con: [], hf: [], fi: 0, figs: [{ k: 0 }], chk: [], from: {} }, all.result);
   const save = () => AR.save(all), msg = (id, x, ok) => { $(id).textContent = x || ""; $(id).classList.toggle("ok", !!ok); };
   const el = (n, p, ...k) => { const e = Object.assign(document.createElement(n), p); e.append(...k); return e; };
-  const pills = (title, name, os, cur, set) => el("fieldset", { className: "pills" }, el("legend", { className: "fld" }, title), ...os.map((o, j) => el("label", {}, el("input", { type: "radio", name, checked: cur === j, onchange: () => set(j) }), el("span", {}, o))));
+  const pills = (title, name, os, cur, set) => el("fieldset", { className: "pills" }, el("legend", { className: "fld" }, title), ...os.map((o, j) => o && el("label", {}, el("input", { type: "radio", name, checked: cur === j, onchange: () => set(j) }), el("span", {}, o))).filter(Boolean));
   const edit = () => { S.done = false; save(); };
   const end = s => t(s).replace(/[。．.；;，,、]+$/, ""), flat = s => end(t(s).split(/\s*\n+\s*/).map(end).filter(Boolean).join("。"));
   const cat = (a, b) => a + (/[A-Za-z0-9]$/.test(a) !== /^[A-Za-z0-9]/.test(b) && /[A-Za-z0-9\u4e00-\u9fff]$/.test(a) && /^[A-Za-z0-9\u4e00-\u9fff]/.test(b) ? " " : "") + b, join = (...a) => a.reduce(cat, "");
   const fld = (id, name, o, k, ph, f) => { const i = el("input", { type: "text", id, autocomplete: "off", value: o[k] || "", placeholder: ph || "" }); i.oninput = () => { o[k] = i.value; edit(); f(); }; return el("div", {}, el("label", { className: "fld", htmlFor: id }, name), i); };
 
   /* 自動帶入：學生沒有改過的欄位，跟著前面的步驟更新 */
+  const lines = s => t(s).split("\n").map(x => end(x).replace(/^H\s*\d+[a-z]?\s*[：:.．、]?\s*/i, "")).filter(Boolean);
+  if (!S.hb) S.hb = lines(S.hs);   // 檢定、結論目前對應的假說清單
   const Y = all.hyp || {}, PL = all.plan || {}, V = ((all.survey || {}).V || []).map(v => t(v.n)).filter(Boolean);
   const pre = { hs: (Y.h || []).map((h, i) => { const f = (Y.fin || [])[i]; return end((f && f.dec === 1 ? f : h).t).replace(/^H\s*\d+\s*[：:]\s*/i, ""); }).filter(Boolean).join("\n"), how: t(PL.now) && !((PL.f || {})[PL.id] || {}).demo ? `使用${t(PL.now)}` : "" };
   Object.entries(pre).forEach(([k, v]) => { if (S[k] == null || (S[k] === S.from[k] && v)) { S[k] = v; S.from[k] = v; } });
 
-  const HS = () => t(S.hs).split("\n").map(x => end(x).replace(/^H\s*\d+[a-z]?\s*[：:.．、]?\s*/i, "")).filter(Boolean);
+  const HS = () => lines(S.hs);
+  // 假說增加、刪除或換順序時，檢定、發現與結論跟著原來的假說移動；認不出來的，請學生重新選擇
+  function follow() {
+    const a = S.hb, b = HS(), used = new Set(), to = a.map(h => { const j = b.findIndex((x, k) => x === h && !used.has(k)); if (j >= 0) used.add(j); return j; });
+    if (a.length === b.length) { const free = b.map((_, k) => k).filter(k => !used.has(k)); to.forEach((j, i) => { if (j < 0) to[i] = free.shift(); }); }   // 行數相同，當作只改了文字
+    S.hb = b; if (to.every((j, i) => j === i)) return "";
+    const con = [], hf = []; let lost = 0; to.forEach((j, i) => { if (j >= 0) { con[j] = S.con[i]; hf[j] = S.hf[i]; } });
+    S.T.forEach(x => { if (x.h >= 0 && x.h != null && x.h < a.length) { const j = to[x.h]; if (j < 0) { x.h = null; lost++; } else x.h = j; } });
+    S.con = con; S.hf = hf; S.done = false;
+    return "假說的順序改了，檢定、發現與結論已經跟著原來的假說移動。" + (lost ? `有 ${lost} 個檢定找不到原來的假說，請重新選擇它屬於哪裡。` : "請核對下面的清單。");
+  }
+  follow();
   // 檢定屬於哪裡：0 以上是假說的順序，-1 操弄檢核，-2 補充分析，-3 主要分析（沒有寫假說時）
   const whereOf = x => { const n = HS().length; return x.h == null ? null : x.h >= 0 ? (x.h < n ? x.h : null) : x.h === -3 && n ? null : x.h; };
   const WN = w => w == null ? "還沒選擇" : w >= 0 ? `H${w + 1}` : { "-1": "操弄檢核", "-2": "補充分析", "-3": "主要分析" }[w], isNew = x => !["s", "p", "d1", "m", "se"].some(k => !blank(x[k])) && x.h == null, TT = () => S.T.filter(x => !isNew(x));
@@ -38,6 +51,7 @@
   }
   $("skip").onchange = () => { S.skip = $("skip").checked; edit(); $("num").hidden = S.skip; msg("e0"); };
   $("hs").oninput = () => { S.hs = $("hs").value; edit(); msg("e0"); wh(); list(); };
+  $("hs").onchange = () => { const m = follow(); save(); $("hsW").hidden = !m; $("hsW").textContent = m; if (m) { wh(); list(); } };
   let whBox;
   function wh() {
     const x = S.T[S.i], n = HS(), os = n.map((h, i) => [i, `H${i + 1}　${h}`]).concat(n.length ? [] : [[-3, "主要分析"]], [[-1, "操弄檢核"], [-2, "補充分析（事後增加的）"]]), c = whereOf(x);
@@ -63,8 +77,8 @@
       ...(r.ok ? [] : [el("p", {}, `您填的是 ${r.said}，由統計量重新計算是 ${r.now}。`), ...(r.one ? [el("p", {}, "您填的 p 值大約是重新計算的一半，可能是單尾檢定。")] : [])]),
       el("p", { className: "gap" }, el("span", { className: "soft" }, "論文寫法"), el("br"), el("b", {}, r.apa)), ...r.hints.map(h => el("p", { className: "soft" }, h)));
     if (r.ok) return;
-    const nt = el("div", { hidden: x.why == null }, fld("whyN", x.why === 2 ? "請說明原因" : "補充說明（選填），例如校正的方法", x, "note", "", () => { msg("e0"); list(); }));
-    fx.replaceChildren(el("p", { className: "note gap" }, "請先核對報表，直接修改上面的數字。確定數字沒有抄錯時，再選擇原因。處理之後才能完成這一頁。"), pills("數字沒有抄錯，原因是", "why", WHY, x.why, j => { x.why = j; edit(); show(); }), nt);
+    const nt = el("div", { hidden: x.why == null || !x.why && !r.one }, fld("whyN", x.why === 2 ? "請說明原因" : "補充說明（選填），例如校正的方法", x, "note", "", () => { msg("e0"); list(); }));
+    fx.replaceChildren(el("p", { className: "note gap" }, "請先核對報表，直接修改上面的數字。確定數字沒有抄錯時，再選擇原因。處理之後才能完成這一頁。"), pills("數字沒有抄錯，原因是", "why", WHY.map((w, i) => i || r.one ? w : null), x.why, j => { x.why = j; edit(); show(); }), nt);
   }
   const state = x => { const r = Stat.check(x); return errOf(x) ? "還沒填完" : r.ok ? "一致" : r.done ? WHY[x.why] : "不一致，待處理"; };
   function list() {
@@ -87,16 +101,23 @@
   /* 2 結果段落 */
   const groups = () => { const n = HS().length; return [-1, ...(n ? HS().map((_, i) => i) : [-3]), -2]; };
   const int = s => { const x = Stat.num(s); return x && Number.isInteger(x.v) && x.v >= 0 ? x.v : null; };
+  function clash(i) {   // 結論選「支持」，但是檢定未達顯著
+    if (S.con[i] !== 0) return ""; const L = TT().filter(x => whereOf(x) === i).map(x => Stat.check(x)).filter(r => r.done).map(r => r.sig), n = L.filter(s => s === false).length;
+    return !n ? "" : n === L.length ? `H${i + 1} 的檢定沒有達到 .05 的顯著水準，結論卻選「支持」。` : `H${i + 1} 有 ${n} 個檢定沒有達到 .05 的顯著水準，請確認結論是「支持」還是「部分支持」。`;
+  }
+  // 初稿改過之後，前面的內容又變動，而且還沒有確認
+  const old = () => { if (miss1() || S.para === S.auto) return false; const now = draft(); return now !== S.auto && now !== S.para && now !== S.seen; };
   function draw1() {
     $("sampN").hidden = !!S.skip; $("sampQ").hidden = !S.skip; if (V.length) $("rel").placeholder = V.slice(0, 3).map(v => v + " .88").join("\n");
     ["got", "kept", "drop", "rel", "how", "samp"].forEach(k => { $(k).value = S[k] == null ? "" : S[k]; $(k).oninput = () => { S[k] = $(k).value; edit(); msg("e1"); sum(); sync(); }; });
     const ta = (id, name, o, k, ph, more) => { const a = el("textarea", { className: "short", id, value: o[k] || "", placeholder: ph }); a.oninput = () => { o[k] = a.value; edit(); msg("e1"); if (more) more(); sync(); }; return [el("label", { className: "fld", htmlFor: id }, name), a]; };
-    const con = i => pills(`H${i + 1} 的結論`, "con" + i, ["支持", "部分支持", "未獲支持"], S.con[i], j => { S.con[i] = j; edit(); msg("e1"); sync(); });
+    const con = i => { const w = el("p", { className: "note gap" }), f = () => { const m = clash(i); w.hidden = !m; w.textContent = m; }; f();
+      return [pills(`H${i + 1} 的結論`, "con" + i, ["支持", "部分支持", "未獲支持"], S.con[i], j => { S.con[i] = j; edit(); msg("e1"); f(); sync(); }), w]; };
     $("finds").replaceChildren(...(S.skip ? ta("free", "主要發現，一行寫一個", S, "free", "例如：受訪者用三種線索判斷網紅是否真實") : groups().flatMap(g => {
       const L = TT().map((x, i) => [x, i]).filter(([x]) => whereOf(x) === g); if (!L.length && g < 0) return [];
       return [el("div", { className: "pair" }, el("h3", {}, g >= 0 ? `H${g + 1}　${HS()[g]}` : WN(g)), ...L.flatMap(([x, i]) => { const r = Stat.check(x), w = el("p", { className: "note gap", hidden: true }), chk = () => { const s = t(x.find), no = /(未|不|沒有|無)(達到?|具|有)?(統計)?(上的?)?顯著|顯著(性)?不足/.test(s), yes = !no && /顯著/.test(s), m = r.sig === false && yes ? "這個檢定沒有達到 .05 的顯著水準，句子卻寫「顯著」。" : r.sig === true && no ? "這個檢定達到 .05 的顯著水準，句子卻寫未達顯著。" : ""; w.hidden = !m; w.textContent = m; };
           const A = ta("find" + i, "發現了什麼？寫一句話", x, "find", r.sig === false ? "例如：網紅內容的娛樂性與擬社會關係的關聯未達顯著" : "例如：網紅的真實性愈高，擬社會關係愈強", chk); chk(); return [el("p", { className: "soft" }, r.apa + (r.done ? "" : "　" + TODO)), ...A, w]; }),
-        ...(g >= 0 && !L.length ? [el("p", { className: "soft" }, "這個假說沒有對應的檢定。如果是用信賴區間檢驗間接效果，請把數字寫在句子裡。"), ...ta("hf" + g, "發現了什麼？寫一句話", S.hf, g, "例如：間接效果的 95% 信賴區間沒有包含 0")] : []), ...(g >= 0 ? [con(g)] : []))];
+        ...(g >= 0 && !L.length ? [el("p", { className: "soft" }, "這個假說沒有對應的檢定。如果是用信賴區間檢驗間接效果，請把數字寫在句子裡。"), ...ta("hf" + g, "發現了什麼？寫一句話", S.hf, g, "例如：間接效果的 95% 信賴區間沒有包含 0")] : []), ...(g >= 0 ? con(g) : []))];
     })));
     sum(); msg("e1"); msg("e4"); sync(!blank(S.para));
   }
@@ -175,10 +196,13 @@
   $("b2").onclick = () => go(1); $("x2").onclick = () => { if (!stop("e2", miss2())) go(3); };
 
   /* 4 自我檢查 */
-  const CHECKS = () => [["hyp", "假說", HS().length && !S.skip ? "每個假說都有明確的結論。" : "每個研究問題都有明確的結論。"], !S.skip && ["stat", "統計", "每個檢定都有統計量、自由度、p 值與效果量；沒有自由度的方法，說明計算的方式。"], ["same", "一致", "文字、表與圖的數字相同。"], !S.noFig && ["fig", "圖表", "依照出現的順序編號，而且正文都有提到。"], ["form", "格式", "符合學校或期刊的規定。"]].filter(Boolean);
+  let sure = false;   // 初稿可能有舊數字時，要按兩次「完成」
+  const CHECKS = () => [["hyp", "假說", HS().length && !S.skip ? "每個假說都有明確的結論；選「支持」的假說，發現的方向和假說相同。" : "每個研究問題都有明確的結論。"], !S.skip && ["stat", "統計", "每個檢定都有統計量、自由度、p 值與效果量；沒有自由度的方法，說明計算的方式。"], ["same", "一致", "文字、表與圖的數字相同。"], !S.noFig && ["fig", "圖表", "依照出現的順序編號，而且正文都有提到。"], ["form", "格式", "符合學校或期刊的規定。"]].filter(Boolean);
+  const OLD = "前面的內容改過，初稿裡可能還是舊的數字。請回到「2 結果段落」核對。";
   const bad = () => S.skip ? [] : TT().filter(x => !Stat.check(x).done);
   function draw3() {
-    const b = bad().length, m = S.noFig ? [] : S.figs.filter(f => !blank(f.title) && !t(S.para).replace(/\s/g, "").includes(nm(f).replace(/\s/g, ""))).map(nm), n = [b ? `還有 ${b} 個檢定的 p 值和統計量不一致，請回到「1 核對數字」處理。` : "", m.length ? `結果段落沒有提到${m.join("、")}。請確認正文有請讀者看這些表或圖。` : ""].filter(Boolean);
+    sure = false;
+    const b = bad().length, m = S.noFig ? [] : S.figs.filter(f => !blank(f.title) && !t(S.para).replace(/\s/g, "").includes(nm(f).replace(/\s/g, ""))).map(nm), n = [b ? `還有 ${b} 個檢定的 p 值和統計量不一致，請回到「1 核對數字」處理。` : "", m.length ? `結果段落沒有提到${m.join("、")}。請確認正文有請讀者看這些表或圖。` : "", ...(S.skip ? [] : HS().map((_, i) => clash(i))), old() ? OLD : ""].filter(Boolean);
     $("left").hidden = !n.length; $("left").textContent = n.join("");
     $("checks").replaceChildren(...CHECKS().map(([k, q, s]) => { const c = el("input", { type: "checkbox", checked: S.chk.includes(k) }); c.onchange = () => { S.chk = S.chk.filter(x => x !== k).concat(c.checked ? k : []); edit(); msg("e3"); }; return el("label", { className: "opt" }, c, el("b", {}, q), el("small", {}, s)); }));
     AICheck.mount($("aiBox"), { S, save, prompt, where: ["結果段落"] }); msg("e3");
@@ -205,6 +229,7 @@ ${AICheck.rules(["結果段落"])}`;
     if (S.para === S.auto) { S.para = S.auto = draft(); save(); }
     if (blank(S.para) || t(S.para).includes(TODO)) { go(1); msg("e4", blank(S.para) ? "初稿是空白的，請按「重新組成」。" : `初稿裡還有「${TODO}」。請修改，或按「重新組成」。`); $("para").scrollIntoView({ block: "center" }); return false; }
     const c = CHECKS().find(([k]) => !S.chk.includes(k)); if (c) { msg("e3", `還沒有勾選「${c[1]}」。`); return false; }
+    if (old()) { if (!sure) { sure = true; msg("e3", OLD + "核對過，確定不用再改，請再按一次「完成」。"); return false; } S.seen = draft(); }
     S.done = true; save(); return true;
   }
   // 研究紀錄用的整理：檢定清單與圖表說明

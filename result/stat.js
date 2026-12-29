@@ -69,7 +69,8 @@ const Stat = (() => {
     else if (P.op === "<" && P.v === .001) ps = "p < .001";
     else { ps = wp(p); H.push(`要寫精確的 p 值，所以改成 ${ps}。`); }
 
-    if (one && x.why === 0 && P.op === "<" && P.v !== .001) ps = wp(p / 2);   // 單尾檢定也要寫精確的 p 值
+    const tail = one && x.why === 0;   // p 值約為一半時，才可能是單尾檢定
+    if (tail && P.op === "<" && P.v !== .001) ps = wp(p / 2);   // 單尾檢定也要寫精確的 p 值
     const L = [], ci = (l, h, w) => `95% CI [${w(l)}, ${w(h)}]`, sy = x.sy ? "β" : "b";
     const off = q.m && q.se && k !== 4 && (() => { const c = Math.abs(v("m")), e = v("se"); return Math.max(0, c - q.m.u) / (e + q.se.u) > m + q.s.u + E || (e > q.se.u && (c + q.m.u) / (e - q.se.u) < m - q.s.u - E); })();
     if (off) H.push(`${k === 3 ? "係數" : "平均數差異"}除以標準誤是 ${fx(Math.abs(v("m") / v("se")))}，和 t 值不同，請核對報表。`);
@@ -94,8 +95,8 @@ const Stat = (() => {
       else if (g && q.N) { const V = Math.sqrt(s / (v("N") * Math.min(v("r") - 1, v("c") - 1))); if (V <= 1) L.push(`Cramér's V = ${no0(V)}`); else H.push("算出的 Cramér's V 大於 1，請核對卡方值與人數。"); }
       else H.push("如果是交叉表，填寫總人數、列數與欄數，就能計算效果量 Cramér's V。");
     }
-    const why = !ok && x.why != null && (x.why < 2 || String(x.note || "").trim());
-    if (!ok && x.why === 0) L[L.indexOf(ps)] = ps + "（單尾）"; if (!ok && x.why === 1) L[L.indexOf(ps)] = ps + "（校正後）";
+    const why = !ok && (tail || x.why === 1 || x.why === 2 && String(x.note || "").trim());
+    if (tail) L[L.indexOf(ps)] = ps + "（單尾）"; if (!ok && x.why === 1) L[L.indexOf(ps)] = ps + "（校正後）";
     return { p, ok, one, flip, said: `p ${P.op} ${no0(P.v, Math.max(2, P.d))}`, now: wp(p), done: ok || !!why, sig: ok ? (P.op === "=" && P.v !== 0 && P.v !== .05 ? P.v < .05 : p < .05) : said, apa: L.join("，"), hints: H, df: a };
   }
   return { K, check, num, pval, pT, pF, pX, pZ, tcrit, fx, no0 };
