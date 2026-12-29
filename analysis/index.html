@@ -49,6 +49,8 @@
       <h3 style="margin-top:20px">用哪些變數？</h3>
       <p class="soft">填資料檔第一列的變數名稱，大小寫要相同。多個變數用空格隔開，連號可以寫成 pi1-pi4。</p>
       <div id="fields"></div>
+      <label class="fld" for="lab">這些變數的中文名稱（選填），一行寫一個</label><textarea class="short" id="lab" placeholder="pi = 購買意願&#10;au = 網紅真實性"></textarea>
+      <p class="soft">第 4 階段的論文段落會用中文名稱；沒有填，段落裡就會出現 pi、au 這樣的代號。</p>
       <details id="more"><summary>題項要先平均，或有反向題、類別變數？</summary>
         <label class="fld" for="mean">平均成一個分數（選填），一行寫一個</label><textarea class="short" id="mean" placeholder="pi = pi1-pi4&#10;au = au1-au4"></textarea>
         <p class="soft">等號左邊是新的變數名稱，填好之後，上面的欄位就能使用這個名稱。</p>
@@ -58,8 +60,6 @@
         </div>
         <label class="fld" for="cats">三類以上的類別變數（選填）</label><input type="text" id="cats" autocomplete="off" placeholder="例如：edu income">
         <p class="soft">例如教育程度編碼為 1、2、3。只有兩類、編碼為 0 和 1 的變數不必填。</p>
-        <label class="fld" for="lab">變數的中文名稱（選填），一行寫一個</label><textarea class="short" id="lab" placeholder="pi = 購買意願&#10;au = 網紅真實性"></textarea>
-        <p class="soft">用在第 4 階段的論文段落。</p>
       </details>
       <p class="err" id="e2" aria-live="polite"></p>
       <button type="button" class="main" id="make">產生指令檔</button>
@@ -99,8 +99,8 @@
 <script src="../record.js?v=202612290200"></script>
 <script src="../check.js?v=202612290200"></script>
 <script src="./gen.js?v=202612290200"></script>
-<script src="./info.js?v=202612290200"></script>
-<script src="./analysis.js?v=202612290200"></script>
+<script src="./info.js?v=202612292330"></script>
+<script src="./analysis.js?v=202612292330"></script>
 <script src="../folder.js?v=202612290200"></script>
 <script src="../newver.js"></script>
 </body>

@@ -1,7 +1,8 @@
 // 選擇分析方法（講義主題 10–20）：研究問題 → 資料的樣子 → 產生 Stata、R 指令檔 → 分析方法初稿與自我檢查。可以單獨使用；AI 檢查為選用
 (() => {
   const $ = id => document.getElementById(id), t = s => String(s == null ? "" : s).trim(), blank = s => !t(s);
-  const all = AR.load(), S = all.plan = Object.assign({ stage: 0, a: {}, f: {}, soft: 0, chk: [], list: [] }, all.plan), I = Info.I;
+  const all = AR.load(), S = all.plan = Object.assign({ stage: 0, a: {}, f: {}, soft: 1, chk: [], list: [] }, all.plan), I = Info.I;
+  if (!S.sw) { S.sw = 1; if (blank(S.para) && !Object.values(S.f).some(f => f.made)) S.soft = 1; }   // 預設 R；已經產生過指令檔的人，保留原本的選擇
   const save = () => AR.save(all), msg = (id, x, ok) => { $(id).textContent = x || ""; $(id).classList.toggle("ok", !!ok); };
   const el = (n, p, ...k) => { const e = Object.assign(document.createElement(n), p); e.append(...k); return e; };
   let uid = 0;
@@ -66,14 +67,14 @@
   let id = "";
   function draw2() {
     const p = P(); id = p.id || ""; const m = I[id]; $("mName").textContent = m ? m.n : p.n || "講義沒有涵蓋這種情況"; $("app").hidden = !m; $("x2").textContent = m ? "下一步" : "完成"; msg("e2"); msg("e4");
-    if (!m) { $("intro").replaceChildren(...(p.link ? [el("p", {}, `${lec(p.link)}有完整的步驟。這種分析的資料格式比較特殊，請先用練習資料和 Stata 指令檔練習。`), el("a", { className: "btn", href: "../data/" }, `到「練習資料」找主題 ${p.link}`)] : [el("p", {}, `您的資料是：${p.out}。`), el("p", {}, "請帶著研究問題和資料的樣子，和指導教授討論適合的方法。")])); return; }
+    if (!m) { $("intro").replaceChildren(...(p.link ? [el("p", {}, `${lec(p.link)}有完整的步驟。這種分析的資料格式比較特殊，請先用練習資料和 R、Stata 指令檔練習。`), el("a", { className: "btn", href: "../data/" }, `到「練習資料」找主題 ${p.link}`)] : [el("p", {}, `您的資料是：${p.out}。`), el("p", {}, "請帶著研究問題和資料的樣子，和指導教授討論適合的方法。")])); return; }
     $("intro").replaceChildren(el("p", {}, p.why), ...(m.tp ? [el("p", { className: "soft" }, lec(m.tp))] : [el("p", { className: "note" }, "講義沒有教這個方法，請先和指導教授討論，再使用下面的指令。")]), el("p", { className: "soft" }, "使用前確認：" + m.pre));
     fill();
   }
   function fill() {
     const m = I[id], f = F(id), chg = (o, k) => e => { o[k] = e.type === "checkbox" ? e.checked : e.value; edit(); msg("e2"); $("out").hidden = true; f.made = false; };
     COMMON.forEach(k => { const o = f.demo ? f : S.c; $(k).value = o[k] || ""; const h = chg(o, k); $(k).oninput = () => h($(k)); });
-    $("more").open = ["mean", "rev", "cats", "lab"].some(k => !blank((f.demo ? f : S.c)[k]));
+    $("more").open = ["mean", "rev", "cats"].some(k => !blank((f.demo ? f : S.c)[k]));
     $("fields").replaceChildren(...m.F.flatMap(([k, l, ph, ty, opt]) => { const hid = "f_" + k; if (ty === "check") { const c = el("input", { type: "checkbox", id: hid, checked: !!f[k] }); c.onchange = () => chg(f, k)(c); return [el("label", { className: "chk" }, c, " " + l)]; } const i = el(ty === "cons" || ty === "paths" ? "textarea" : "input", { id: hid, value: f[k] || "", placeholder: ph || "" }); if (i.tagName === "INPUT") { i.type = "text"; i.autocomplete = "off"; } else i.className = "short"; i.oninput = () => chg(f, k)(i); return [el("label", { className: "fld", htmlFor: hid }, l + (opt && !/空白時/.test(l) ? "（選填）" : "")), i]; }));
     const D = $("demoDl"), N = $("demoNote"); $("demo").textContent = f.demo ? "改用自己的資料" : "用練習資料試一次"; D.hidden = N.hidden = !f.demo; D.href = "../data/" + m.ex.dl; D.download = m.ex.dl; D.textContent = "下載 " + m.ex.dl;
     N.textContent = /liu/.test(m.ex.dl) ? "已填入練習資料的變數，請下載資料檔並填資料夾路徑。這是依 Liu & Zheng (2024) 公布的數字產生的模擬資料，不是論文的原始資料。" : "已填入練習資料的變數，請下載資料檔並填資料夾路徑。這是講義使用的假想資料。";
@@ -84,11 +85,11 @@
     edit(); fill(); msg("e2");
   };
   const miss2 = () => Info.check(id, fv(id));
-  function stop2() { const x = miss2(); if (!x) return false; msg("e2", x[0]); if (x[1]) { if (["mean", "rev", "pt", "cats", "lab"].includes(x[1])) $("more").open = true; const e = $(COMMON.includes(x[1]) ? x[1] : "f_" + x[1]); if (e) e.focus(); } return true; }
+  function stop2() { const x = miss2(); if (!x) return false; msg("e2", x[0]); if (x[1]) { if (["mean", "rev", "pt", "cats"].includes(x[1])) $("more").open = true; const e = $(COMMON.includes(x[1]) ? x[1] : "f_" + x[1]); if (e) e.focus(); } return true; }
   $("make").onclick = () => { if (stop2()) return; F(id).made = true; edit(); $("out").hidden = false; show(); $("out").scrollIntoView({ block: "start" }); };
   const code = () => { const v = Info.build(id, fv(id)); return { v, txt: S.soft ? Gen.r(id, v) : Gen.stata(id, v), name: Gen.NAME[id] + (S.soft ? ".R" : ".do"), cmd: Info.run(id, v)[S.soft ? "r" : "st"] }; };
   function show() {
-    const c = code(), pk = Gen.pkgs(id, c.v), base = Gen.NAME[id]; $("soft").replaceChildren(pills("用哪一個軟體？", ["Stata", "R"], S.soft, j => { S.soft = j; save(); show(); }));
+    const c = code(), pk = Gen.pkgs(id, c.v), base = Gen.NAME[id]; $("soft").replaceChildren(pills("用哪一個軟體？", ["R", "Stata"], 1 - S.soft, j => { S.soft = 1 - j; save(); show(); }));
     const L = S.soft ? [...(pk.length ? [`第一次使用時，先在 R 的 Console 安裝套件：install.packages(c(${pk.map(x => `"${x}"`).join(", ")}))`] : []), `下載 ${c.name}，和資料檔放在同一個資料夾。`, "把下面兩行整段貼到 R 的 Console，按 Enter。", `結果會存成 ${base}_R.txt。`] : [`下載 ${c.name}，和資料檔放在同一個資料夾。`, "把下面兩行整段貼到 Stata 的 Command 視窗，按 Enter。", `結果會存成 ${base}_Stata.log。`];
     $("how").replaceChildren(...L.map(x => el("li", {}, x))); $("cmd").textContent = c.cmd; $("code").textContent = c.txt; $("see").replaceChildren(...I[id].see.map(x => el("li", {}, x))); msg("e4");
   }
@@ -101,12 +102,12 @@
   /* 初稿與檢查 */
   function draft() {
     const v = Info.build(id, fv(id)), n = x => v.lab[x] || x, used = v.mean.filter(m => m.items.length > 1);
-    return (used.length ? `${used.map(m => n(m.n)).join("、")}以題項的平均數作為分數，並以 Cronbach's α 檢查信度。` : "") + (v.rev.length ? "反向題在計分前先反轉。" : "") + `本研究${I[id].sent(v)}。` + `有缺漏的資料不列入分析。顯著水準設為 .05，並採雙尾檢定。使用 ${S.soft ? "R" : "Stata"} 進行分析。`;
+    return (used.length ? `${used.map(m => n(m.n)).join("、")}以題項的平均數作為分數，並以 Cronbach's α 檢查信度。` : "") + (v.rev.length ? "反向題在計分前先反轉。" : "") + `本研究${I[id].sent(v)}。` + (used.length ? "題項有部分缺漏時，以有作答的題項計算平均；無法計算分數，或其他變數有缺漏者，不列入分析。" : "有缺漏的資料不列入分析。") + `顯著水準設為 .05，並採雙尾檢定。使用 ${S.soft ? "R" : "Stata"} 進行分析。`;
   }
-  const ck = () => I[id].ck.map(([k, b, s]) => [id + "_" + k, b, s]);
+  const ck = () => I[id].ck.map(([k, b, s, later]) => [id + "_" + k, b, s, later]);
   function draw3() {
     id = P().id; const now = draft(); if (blank(S.para) || S.para === S.auto) S.para = now; if (S.para === now) S.auto = now; S.now = I[id].n; S.id = id; save();
-    $("para").value = S.para; $("stale").hidden = S.auto === now; $("ckNote").textContent = (I[id].tp ? `項目取自${lec(I[id].tp)}。` : "講義沒有教這個方法，這些項目是網站自己整理的。") + "看過分析結果之後再逐項確認，全部勾選才算完成。";
+    $("para").value = S.para; $("stale").hidden = S.auto === now; $("ckNote").textContent = (I[id].tp ? `項目取自${lec(I[id].tp)}。` : "講義沒有教這個方法，這些項目是網站自己整理的。") + "看過分析結果之後再逐項確認，全部勾選才算完成。" + (ck().some(x => x[3]) ? "「結果段落」可以等寫完「結果寫作」再勾，不影響這一頁完成。" : "");
     $("checks").replaceChildren(...ck().map(([k, b, s]) => { const c = el("input", { type: "checkbox", checked: S.chk.includes(k) }); c.onchange = () => { S.chk = S.chk.filter(x => x !== k).concat(c.checked ? k : []); edit(); msg("e3"); }; return el("label", { className: "opt" }, c, el("b", {}, b), el("small", {}, s)); }));
     AICheck.mount($("aiBox"), { S, save, prompt, where: ["分析方法", "變數", "段落"] }); lst(); msg("e3");
   }
@@ -138,10 +139,11 @@ ${AICheck.rules(["分析方法", "變數", "段落"])}`; };
   function finish() {
     if (left() || !P().id) { go(left() ? 1 : 2); return false; } if (miss2()) { go(2); stop2(); return false; }
     if (F(id).demo) { msg("e3", "目前填的是練習資料。要完成這一頁，請回上一步，按「改用自己的資料」。"); return false; }
-    if (blank(S.para)) { msg("e3", "初稿是空白的，請按「重新組成」。"); return false; } const m = ck().find(([k]) => !S.chk.includes(k)); if (m) { msg("e3", `還沒有勾選「${m[1]}」。`); return false; } return true;
+    if (blank(S.para)) { msg("e3", "初稿是空白的，請按「重新組成」。"); return false; } const m = ck().find(([k, , , later]) => !later && !S.chk.includes(k)); if (m) { msg("e3", `還沒有勾選「${m[1]}」。`); return false; } return true;
   }
   $("done").onclick = () => { if (!finish()) return; S.done = true; save(); location.href = "../"; };
-  $("next").onclick = () => { if (!finish()) return; S.list.push({ n: I[id].n, para: S.para }); Object.assign(S, { g: null, a: {}, chk: [], para: "", auto: "", raw: "", ai: null, now: "", done: false }); go(0); };
+  $("next").onclick = () => { const demo = P().id && F(P().id).demo; if (!demo) { if (!finish()) return; S.list.push({ n: I[id].n, para: S.para }); }   // 練習資料可以直接做下一個，不列入已經完成的分析
+    Object.assign(S, { g: null, a: {}, chk: [], para: "", auto: "", raw: "", ai: null, now: "", done: false }); go(0); };
   $("dl").onclick = async () => { try { await Record.download(); msg("e3", "已下載 Word 研究紀錄。", true); } catch (e) { msg("e3", "無法產生 Word 檔，請換一個瀏覽器再試。"); } };
   // 初次開啟不寫入進度，避免只看一眼就變成「進行中」
   const had = !!AR.load().plan, p0 = P(); id = p0.id || ""; const max = S.g == null ? 0 : left() ? 1 : !id || miss2() ? 2 : 3;
