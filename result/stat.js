@@ -97,7 +97,9 @@ const Stat = (() => {
     }
     const why = !ok && (tail || x.why === 1 || x.why === 2 && String(x.note || "").trim());
     if (tail) L[L.indexOf(ps)] = ps + "（單尾）"; if (!ok && x.why === 1) L[L.indexOf(ps)] = ps + "（校正後）";
-    return { p, ok, one, flip, said: `p ${P.op} ${no0(P.v, Math.max(2, P.d))}`, now: wp(p), done: ok || !!why, sig: ok ? (P.op === "=" && P.v !== 0 && P.v !== .05 ? P.v < .05 : p < .05) : said, apa: L.join("，"), hints: H, df: a };
+    // 還缺什麼才有效果量（完成前提醒，不阻擋）
+    const lack = k === 0 && !L.some(y => /^d = /.test(y)) ? "填寫兩組人數" : k === 4 && !q.m ? "填寫係數" : k === 5 && !L.some(y => /^Cram/.test(y)) ? "如果是交叉表，填寫總人數、列數與欄數" : "";
+    return { p, lack, ok, one, flip, said: `p ${P.op} ${no0(P.v, Math.max(2, P.d))}`, now: wp(p), done: ok || !!why, sig: ok ? (P.op === "=" && P.v !== 0 && P.v !== .05 ? P.v < .05 : p < .05) : said, apa: L.join("，"), hints: H, df: a };
   }
   return { K, check, num, pval, pT, pF, pX, pZ, tcrit, fx, no0 };
 })();
