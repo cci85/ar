@@ -17,6 +17,7 @@
   <section class="card">
     <h2>下載資料</h2>
     <p>研究問題：網紅的自我揭露，是否透過知覺真實性影響購買意願？資料都是假想的，只供課堂練習。</p>
+    <div class="kw"><b>rm07.xlsx</b><p>髒話評論研究的四個實驗，共 1,259 人，一個實驗一個工作表。模擬資料，依 <a href="https://doi.org/10.1177/00222437221078606" target="_blank" rel="noopener">Lafreniere et al. (2022)</a> 公布的人數、平均數與標準差產生，論文沒有報告的數字由本站假設；不是論文的原始資料，也不能引用。用於主題 7 的實驗設計。</p><a class="btn" href="./rm07.xlsx" download>下載實驗資料</a></div>
     <div class="kw"><b>rm_raw.xlsx</b><p>收回的 144 份問卷，尚未清理。用於主題 10 的資料清理。</p><a class="btn" href="./rm_raw.xlsx" download>下載原始資料</a></div>
     <div class="kw"><b>rm_clean.xlsx</b><p>清理後的 128 份問卷。用於主題 10 到 16。</p><a class="btn" href="./rm_clean.xlsx" download>下載清理後資料</a></div>
     <div class="kw"><b>rm_efa.xlsx</b><p>另外 300 人的預試資料，共 10 題。用於主題 13 的探索性因素分析。</p><a class="btn" href="./rm_efa.xlsx" download>下載預試資料</a></div>
@@ -43,6 +44,21 @@
       <div><dt>gender、age</dt><dd>性別（1 = 女，2 = 男）與年齡</dd></div>
     </dl>
     <p class="soft">量表都是 1（非常不同意）到 7（非常同意）。</p>
+    <h3 class="gap">實驗資料（rm07.xlsx）</h3>
+    <dl class="terms">
+      <div><dt>id</dt><dd>受試者編號</dd></div>
+      <div><dt>cond（實驗1a）</dt><dd>1 = 有髒話，0 = 無髒話</dd></div>
+      <div><dt>cond（實驗1b）</dt><dd>1 = damn（髒話），2 = super（混合意義詞），3 = insanely（負面詞）</dd></div>
+      <div><dt>cond（實驗2）</dt><dd>髒話的個數：0、2、5</dd></div>
+      <div><dt>cond（實驗3）</dt><dd>1 = damn（未遮蔽），2 = d@mn（遮蔽），3 = darn（委婉）</dd></div>
+      <div><dt>att</dt><dd>產品態度，依變數</dd></div>
+      <div><dt>feel、attr</dt><dd>評論者的感受強度、產品的屬性強度，中介變數</dd></div>
+      <div><dt>off</dt><dd>知覺冒犯，操弄檢核</dd></div>
+      <div><dt>arousal、time、believe、close</dt><dd>喚起程度、閱讀秒數、評論者可信度、人際親近感，替代解釋（實驗1b 有前兩個，實驗3 沒有 time）</dd></div>
+      <div><dt>handy、portable、charge</dt><dd>好用、可攜、蓄電力，混淆檢核，只有實驗2</dd></div>
+      <div><dt>cause</dt><dd>認為髒話來自評論者的習慣（1）或產品（7），只有實驗2 的兩個和五個髒話組</dd></div>
+    </dl>
+    <p class="soft">除了 id、cond 和 time，其他都是 1 到 7 分。</p>
     <h3 class="gap">多層次資料（rm17.xlsx）</h3>
     <dl class="terms">
       <div><dt>id</dt><dd>粉絲的流水號</dd></div>
@@ -114,10 +130,10 @@ do rm11.do</pre>
 </main>
 <script src="../core.js?v=202612231200"></script>
 <script>
-const T = [["10", "資料清理與描述統計", "rm_raw.xlsx、rm_clean.xlsx"], ["11", "t 檢定、變異數分析與共變數分析", "rm_clean.xlsx"], ["12", "相關與多元迴歸", "rm_clean.xlsx"], ["13", "探索性與驗證性因素分析", "rm_efa.xlsx、rm_clean.xlsx"], ["14", "中介效果", "rm_clean.xlsx"], ["15", "調節效果", "rm_clean.xlsx"], ["16", "結構方程模型", "rm_clean.xlsx", "最後的拔靴法需要幾分鐘。"], ["17", "多層次模型", "rm17.xlsx"], ["18", "統合分析", "rm18.xlsx", "", "Stata 要 16 以上的版本。"], ["19", "質化資料編碼與一致性", "rm19.xlsx"], ["20", "次級資料的文本分析", "rm20.xlsx"]];
-const V = { R: "202612292200", do: "202612251435" }, msg = document.getElementById("msg"), code = {};
-// 每個主題各有一個 R 檔（rm10.R）和 Stata 檔（rm10.do）；x 兩種軟體都顯示，y 只有 Stata 顯示
-const draw = (id, k) => { document.getElementById(id).innerHTML = T.map(([n, t, f, x, y]) => `<div class="kw"><b>主題 ${n}　${t}</b><p class="soft">需要 ${f}。${x || ""}${k === "do" && y || ""}</p><div class="row"><a class="btn" href="./rm${n}.${k}?v=${V[k]}" download="rm${n}.${k}">下載 rm${n}.${k}</a><button type="button" data-f="rm${n}.${k}">複製指令</button></div><details data-f="rm${n}.${k}"><summary>查看指令</summary><pre></pre></details></div>`).join(""); };
+const T = [["07", "實驗設計", "rm07.xlsx", "", "拔靴法約需 10 分鐘，畫面沒有動靜是正常的。"], ["10", "資料清理與描述統計", "rm_raw.xlsx、rm_clean.xlsx"], ["11", "t 檢定、變異數分析與共變數分析", "rm_clean.xlsx"], ["12", "相關與多元迴歸", "rm_clean.xlsx"], ["13", "探索性與驗證性因素分析", "rm_efa.xlsx、rm_clean.xlsx"], ["14", "中介效果", "rm_clean.xlsx"], ["15", "調節效果", "rm_clean.xlsx"], ["16", "結構方程模型", "rm_clean.xlsx", "最後的拔靴法需要幾分鐘。"], ["17", "多層次模型", "rm17.xlsx"], ["18", "統合分析", "rm18.xlsx", "", "Stata 要 16 以上的版本。"], ["19", "質化資料編碼與一致性", "rm19.xlsx"], ["20", "次級資料的文本分析", "rm20.xlsx"]];
+const V = { R: "202612292300", do: "202612292300" }, msg = document.getElementById("msg"), code = {};
+// 每個主題各有一個 R 檔（rm07.R、rm10.R）和 Stata 檔（rm10.do）；x 兩種軟體都顯示，y 只有 Stata 顯示
+const draw = (id, k) => { document.getElementById(id).innerHTML = T.map(([n, t, f, x, y]) => `<div class="kw"><b>主題 ${+n}　${t}</b><p class="soft">需要 ${f}。${x || ""}${k === "do" && y || ""}</p><div class="row"><a class="btn" href="./rm${n}.${k}?v=${V[k]}" download="rm${n}.${k}">下載 rm${n}.${k}</a><button type="button" data-f="rm${n}.${k}">複製指令</button></div><details data-f="rm${n}.${k}"><summary>查看指令</summary><pre></pre></details></div>`).join(""); };
 draw("listR", "R"); draw("list", "do");
 document.querySelectorAll('#soft input').forEach(i => i.addEventListener("change", () => { say(""); document.querySelectorAll("[data-soft]").forEach(d => { d.hidden = d.dataset.soft !== i.value; }); }));
 // 指令只存在 .R 與 .do 檔裡，頁面需要時才讀取
