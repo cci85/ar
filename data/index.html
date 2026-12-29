@@ -85,8 +85,21 @@
   </section>
 
   <section class="card gap">
-    <h2>Stata 指令</h2>
-    <p>先自己分析，再用指令核對。使用方法：</p>
+    <h2>R／Stata 指令</h2>
+    <fieldset class="pills" id="soft"><legend class="fld">用哪一個軟體？</legend><label><input type="radio" name="soft" value="R" autocomplete="off" checked><span>R</span></label><label><input type="radio" name="soft" value="do" autocomplete="off"><span>Stata</span></label></fieldset>
+    <p class="gap">先自己分析，再用指令核對。使用方法：</p>
+    <div data-soft="R">
+    <ol class="do">
+      <li>建立一個資料夾，把 Excel 資料檔和指令檔放在一起。</li>
+      <li>打開 R 或 RStudio，在 Console 輸入下面兩行。第一行換成自己的資料夾，路徑用「/」，不要用「\」；第二行換成要執行的指令檔。</li>
+    </ol>
+    <pre>setwd("C:/你的資料夾")
+source("rm11.R", encoding = "UTF-8")</pre>
+    <p class="soft">如果缺少套件，畫面會提示安裝指令。把那一行貼到 Console 執行，裝好後再重新跑一次。結果會存成 _R.txt 檔，例如 rm11_R.txt。</p>
+    <p class="soft">少數數字和講義差一點點，結論相同。</p>
+    <div id="listR"></div>
+    </div>
+    <div data-soft="do" hidden>
     <ol class="do">
       <li>建立一個資料夾，把 Excel 資料檔和指令檔放在一起。</li>
       <li>打開 Stata，在 Command 視窗輸入下面兩行。第一行換成自己的資料夾，第二行換成要執行的指令檔。</li>
@@ -95,20 +108,24 @@
 do rm11.do</pre>
     <p class="soft">不需要另外安裝套件。結果會存成同名的 .log 檔，例如 rm11.log。</p>
     <div id="list"></div>
+    </div>
     <p class="err" id="msg" aria-live="polite"></p>
   </section>
 </main>
 <script src="../core.js?v=202612231200"></script>
 <script>
-const T = [["10", "資料清理與描述統計", "rm_raw.xlsx、rm_clean.xlsx"], ["11", "t 檢定、變異數分析與共變數分析", "rm_clean.xlsx"], ["12", "相關與多元迴歸", "rm_clean.xlsx"], ["13", "探索性與驗證性因素分析", "rm_efa.xlsx、rm_clean.xlsx"], ["14", "中介效果", "rm_clean.xlsx"], ["15", "調節效果", "rm_clean.xlsx"], ["16", "結構方程模型", "rm_clean.xlsx", "最後的拔靴法需要幾分鐘。"], ["17", "多層次模型", "rm17.xlsx"], ["18", "統合分析", "rm18.xlsx", "Stata 要 16 以上的版本。"], ["19", "質化資料編碼與一致性", "rm19.xlsx"], ["20", "次級資料的文本分析", "rm20.xlsx"]];
-const V = "202612251435", list = document.getElementById("list"), msg = document.getElementById("msg"), code = {};
-list.innerHTML = T.map(([n, t, f, x]) => `<div class="kw"><b>主題 ${n}　${t}</b><p class="soft">需要 ${f}。${x || ""}</p><div class="row"><a class="btn" href="./rm${n}.do?v=${V}" download="rm${n}.do">下載 rm${n}.do</a><button type="button" data-n="${n}">複製指令</button></div><details data-n="${n}"><summary>查看指令</summary><pre></pre></details></div>`).join("");
-// 指令只存在 .do 檔裡，頁面需要時才讀取
-const get = async n => code[n] || (code[n] = await fetch(`./rm${n}.do?v=${V}`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }));
+const T = [["10", "資料清理與描述統計", "rm_raw.xlsx、rm_clean.xlsx"], ["11", "t 檢定、變異數分析與共變數分析", "rm_clean.xlsx"], ["12", "相關與多元迴歸", "rm_clean.xlsx"], ["13", "探索性與驗證性因素分析", "rm_efa.xlsx、rm_clean.xlsx"], ["14", "中介效果", "rm_clean.xlsx"], ["15", "調節效果", "rm_clean.xlsx"], ["16", "結構方程模型", "rm_clean.xlsx", "最後的拔靴法需要幾分鐘。"], ["17", "多層次模型", "rm17.xlsx"], ["18", "統合分析", "rm18.xlsx", "", "Stata 要 16 以上的版本。"], ["19", "質化資料編碼與一致性", "rm19.xlsx"], ["20", "次級資料的文本分析", "rm20.xlsx"]];
+const V = { R: "202612292200", do: "202612251435" }, msg = document.getElementById("msg"), code = {};
+// 每個主題各有一個 R 檔（rm10.R）和 Stata 檔（rm10.do）；x 兩種軟體都顯示，y 只有 Stata 顯示
+const draw = (id, k) => { document.getElementById(id).innerHTML = T.map(([n, t, f, x, y]) => `<div class="kw"><b>主題 ${n}　${t}</b><p class="soft">需要 ${f}。${x || ""}${k === "do" && y || ""}</p><div class="row"><a class="btn" href="./rm${n}.${k}?v=${V[k]}" download="rm${n}.${k}">下載 rm${n}.${k}</a><button type="button" data-f="rm${n}.${k}">複製指令</button></div><details data-f="rm${n}.${k}"><summary>查看指令</summary><pre></pre></details></div>`).join(""); };
+draw("listR", "R"); draw("list", "do");
+document.querySelectorAll('#soft input').forEach(i => i.addEventListener("change", () => { say(""); document.querySelectorAll("[data-soft]").forEach(d => { d.hidden = d.dataset.soft !== i.value; }); }));
+// 指令只存在 .R 與 .do 檔裡，頁面需要時才讀取
+const get = async f => code[f] || (code[f] = await fetch(`./${f}?v=${V[f.split(".")[1]]}`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }));
 const say = (t, ok) => { msg.textContent = t; msg.classList.toggle("ok", !!ok); };
-list.querySelectorAll("details").forEach(d => d.addEventListener("toggle", async () => { if (!d.open) return; try { d.querySelector("pre").textContent = await get(d.dataset.n); } catch (e) { d.querySelector("pre").textContent = "無法讀取指令，請改用下載。"; } }));
-list.querySelectorAll("button").forEach(b => b.addEventListener("click", async () => {
-  let ok = false; try { ok = await AR.copy(await get(b.dataset.n)); } catch (e) {}
+document.querySelectorAll("details[data-f]").forEach(d => d.addEventListener("toggle", async () => { if (!d.open) return; try { d.querySelector("pre").textContent = await get(d.dataset.f); } catch (e) { d.querySelector("pre").textContent = "無法讀取指令，請改用下載。"; } }));
+document.querySelectorAll("button[data-f]").forEach(b => b.addEventListener("click", async () => {
+  let ok = false; try { ok = await AR.copy(await get(b.dataset.f)); } catch (e) {}
   say(ok ? "" : "無法複製，請改用下載。"); if (ok) { b.textContent = "已複製"; setTimeout(() => { b.textContent = "複製指令"; }, 2000); }
 }));
 </script>
