@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>實驗設計｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612290200">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>實驗設計</h1>
+  <p class="lede">決定怎麼分組、需要幾種情境、受測者看到什麼，最後組成一段「實驗設計」初稿。配合講義主題 7。</p>
+  <section class="card" style="margin-bottom:18px">
+    <h2>本頁使用的論文例子</h2>
+    <p>Lafreniere, K. C., Moore, S. G., &amp; Fisher, R. J. (2022). The power of profanity: The meaning and impact of swear words in word of mouth. <i>Journal of Marketing Research</i>, <i>59</i>(5), 908–925. <a style="overflow-wrap:anywhere" href="https://doi.org/10.1177/00222437221078606" target="_blank" rel="noopener">https://doi.org/10.1177/00222437221078606</a></p>
+    <p class="soft">這篇論文研究評論中的髒話，會不會影響讀者對產品的態度。每個階段的「讀一篇真實實驗」是示範，不是每個研究都要照做。填寫欄位的提示，則使用網紅自我揭露的例子。</p>
+  </section>
+  <ol class="stages" id="stages"><li>1 分組</li><li>2 組數與情境</li><li>3 刺激物與檢核</li><li>4 其他原因</li><li>5 初稿與檢查</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">怎麼分組，才能說明因果？</h2>
+    <div class="live" id="rqBox" hidden><p><span class="soft">我的研究問題</span><br><b id="rqNow"></b></p></div>
+    <div id="rand"></div>
+    <p class="soft gap">隨機分配讓各組在實驗前大致相同。它和隨機抽樣不同，不能讓樣本代表所有人。</p>
+    <label class="fld" for="how" id="howL"></label><input type="text" id="how" autocomplete="off">
+    <div id="pre"></div>
+    <div class="live" id="tip" aria-live="polite" hidden></div>
+    <label class="fld" for="ctl">控制組看到什麼？</label><input type="text" id="ctl" autocomplete="off" placeholder="例如：同一位網紅介紹同一個產品，但沒有分享缺點">
+    <label class="fld" for="act">主動對照看到什麼？（選填）</label><input type="text" id="act" autocomplete="off" placeholder="例如：內容同樣負面，但談的是天氣，沒有談到網紅自己">
+    <p class="soft">主動對照保留操弄的其他特性，只拿掉您關心的那一項。想說明「有沒有效果」，一般的控制組就夠了；想說明「是這個特性造成的」，才需要加上它。</p>
+    <details class="learn"><summary>讀一篇真實實驗：換成別的詞，效果還在嗎？</summary>
+      <p class="gap">實驗 1a 比較有、沒有髒話，發現有髒話時產品態度比較好。但也可能任何加強語氣的詞都有效，所以實驗 1b 加上兩種主動對照：</p>
+      <dl class="terms">
+        <div><dt>damn（髒話）</dt><dd>產品態度平均 6.00</dd></div>
+        <div><dt>super（非常）</dt><dd>產品態度平均 5.64</dd></div>
+        <div><dt>insanely（瘋狂地）</dt><dd>產品態度平均 5.50</dd></div>
+      </dl>
+      <p>髒話組仍然比另外兩組高，所以比較不可能只是加強語氣造成的。主動對照只能排除它所對應的原因，不能排除所有原因。</p>
+    </details>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x0">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">需要幾組？每個人看幾種情境？</h2>
+    <p>因子是研究者操弄的自變數，水準是它的不同狀態。只放研究問題需要的因子。</p>
+    <div id="facs"></div>
+    <div class="row gap"><button type="button" id="addF">＋ 增加因子</button></div>
+    <p class="note gap" id="wF" hidden></p>
+    <div id="condBox" hidden>
+      <h3 style="margin-top:24px">所有情境</h3>
+      <p id="sum" aria-live="polite"></p>
+      <div class="scroll" id="conds" tabindex="0" role="region" aria-label="所有情境"></div>
+    </div>
+    <div id="ordBox"><label class="fld" for="ord">怎麼安排觀看的順序？</label><input type="text" id="ord" autocomplete="off" placeholder="例如：一半的人先看美妝、再看 3C，另一半的人順序相反"><p class="soft">先看哪一則，可能影響後面的回答。改變順序的做法，稱為對抗平衡。</p></div>
+    <p class="soft gap">需要多少人，請到「<a href="../sampling/">抽樣說明</a>」計算。</p>
+    <details class="learn"><summary>讀一篇真實實驗：一個因子，三個水準</summary>
+      <p class="gap">實驗 2 想知道髒話是不是愈多愈好，所以只操弄一個因子「髒話的個數」，分成三個水準，每個人只看一則評論。</p>
+      <dl class="terms">
+        <div><dt>零個</dt><dd>產品態度平均 5.50</dd></div>
+        <div><dt>兩個</dt><dd>產品態度平均 5.80</dd></div>
+        <div><dt>五個</dt><dd>產品態度平均 5.41</dd></div>
+      </dl>
+      <p>兩個髒話高於零個（<i>p</i> = .028），也高於五個（<i>p</i> = .005）。論文沒有報告零個和五個的比較結果。如果只比較有、沒有髒話，就看不出五個髒話的產品態度，反而比兩個低。</p>
+    </details>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">上一步</button><button type="button" class="main" id="x1">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1">受測者看到什麼？怎麼確認操弄有效？</h2>
+    <h3>刺激物：各組只能在自變數上不同</h3>
+    <label class="fld" for="what">受測者看到什麼？</label><input type="text" id="what" autocomplete="off" placeholder="例如：一則虛構網紅的產品推薦貼文">
+    <div id="stims"></div>
+    <label class="fld" for="same">各組有哪些地方相同？</label><input type="text" id="same" autocomplete="off" placeholder="例如：網紅、照片、版面、字數與價格">
+    <p class="soft">其他不同的地方，都可能變成混淆變數。請逐項檢查人物、產品、版面、長度，以及看起來是否真實。</p>
+    <label class="fld" for="pilot">預試怎麼做？（選填）</label><textarea class="short" id="pilot" placeholder="例如：另外請 30 位消費者閱讀貼文，確認看得懂，也感受得到兩組的差異"></textarea>
+    <p class="soft">預試要確認三件事：看得懂、有差異、只有這個差異。預試的人不能再參加正式實驗。</p>
+
+    <h3 style="margin-top:24px">要測量的變數</h3>
+    <div class="names">
+      <div><label class="fld" for="me">中介變數（選填）</label><input type="text" id="me" autocomplete="off" placeholder="例如：知覺真實性"></div>
+      <div><label class="fld" for="dv">依變數</label><input type="text" id="dv" autocomplete="off" placeholder="例如：購買意願"></div>
+    </div>
+    <h3 style="margin-top:24px">操弄檢核：有沒有感受到自變數的差異？</h3>
+    <p class="soft">問的是自變數本身，不是中介變數。在正式實驗中，通常放在依變數之後。至少寫一題；差異很明顯的因子可以空白，例如產品類型。</p>
+    <div id="mcs"></div>
+    <h3 style="margin-top:24px"><label for="conf">混淆檢核：有沒有不小心也改變了別的東西？（選填）</label></h3>
+    <input type="text" id="conf" autocomplete="off" placeholder="例如：你覺得這位網紅對保養品有多專業？">
+    <div id="confT"></div>
+    <p class="soft gap">各組的分數應該相近。最適合在預試時做，發現問題還來得及修改。</p>
+    <h3 style="margin-top:24px">注意力檢核：有沒有認真看？</h3>
+    <label class="fld" for="att" id="attL"></label><input type="text" id="att" autocomplete="off" placeholder="例如：這一題請選「非常不同意」">
+    <p class="note gap" id="wA" hidden></p>
+    <label class="fld" for="recall">看完之後的回想題：不用來排除人（選填）</label><input type="text" id="recall" autocomplete="off" placeholder="例如：剛才的貼文介紹哪一種產品？">
+    <p class="soft">看到的內容可能影響誰會答錯。用回想題排除人，留下來的各組就可能不再相同，所以只用來報告有多少人記得內容。</p>
+    <details class="learn"><summary>讀一篇真實實驗：檢核題怎麼用？</summary>
+      <p class="gap"><b>混淆檢核</b>：實驗 2 中，五個髒話的評論多用髒話形容了好用、可攜和蓄電力。所以作者也測量受測者對這三項的感受。</p>
+      <p><b>注意力檢核</b>：實驗 1a 用回想題排除了 29 人。這種做法可能有什麼問題？</p>
+      <details><summary>看答案</summary><p class="gap">回想題放在看完評論之後。髒話可能讓人更容易記得，或更不容易記得內容，各組留下來的人就可能不同。已發表的論文也常這樣做，讀到時要想一想結果是否可能受到影響。</p></details>
+    </details>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">有沒有其他原因會影響結果？</h2>
+    <h3>內部效度威脅</h3>
+    <p class="soft" id="selNote"></p>
+    <div id="thr"></div>
+    <h3 style="margin-top:24px"><label for="alt">替代解釋：操弄還可能引起什麼反應？（選填）</label></h3>
+    <input type="text" id="alt" autocomplete="off" placeholder="例如：對網紅的同情">
+    <p class="soft gap">這種反應無法從刺激物中拿掉，只能在正式實驗中測量，再比較各組是否不同。沒有顯著差異時，寫「沒有發現支持這個解釋的證據」，不要寫「已經證明不是這個原因」。</p>
+    <h3 style="margin-top:24px">怎麼避免受測者猜到研究目的？</h3>
+    <div id="dem"></div>
+    <h3 style="margin-top:24px">結論適用於誰？</h3>
+    <label class="fld" for="who">受測者是誰？</label><input type="text" id="who" autocomplete="off" placeholder="例如：過去半年看過網紅貼文的消費者">
+    <label class="fld" for="lim">結果還不能推論到哪些人、情境或時間？（選填）</label><input type="text" id="lim" autocomplete="off" placeholder="例如：很少使用社群平台的人，以及平常滑手機時的情境">
+    <p class="soft">這一格不放進初稿，會留在研究紀錄，寫研究限制時使用。</p>
+    <details class="learn"><summary>讀一篇真實實驗：替代解釋，以及不符合預期的結果</summary>
+      <p class="gap">實驗 3 測量讀者的激動程度、對評論者的信任和親近感，三項在各組都沒有顯著差異，所以沒有發現支持這些解釋的證據。</p>
+      <p>作者也預期，未遮蔽的髒話比遮蔽的更讓人覺得評論者感受強烈，但各組沒有顯著差異（<i>p</i> = .20）。不符合預期的結果，也要照實寫。</p>
+    </details>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><button type="button" class="main" id="x3">組成初稿</button></div>
+  </section>
+
+  <section class="card" data-stage="4" hidden>
+    <h2 tabindex="-1">「實驗設計」初稿</h2>
+    <p>這是依照前面內容組成的初稿，請用自己的話修改。讓別人看完，就能照著再做一次。</p>
+    <h3>人數（收完資料後再填）</h3>
+    <p class="soft">還沒收資料時先空白，初稿會標示「【待補人數】」。</p>
+    <div class="names">
+      <div><label class="fld" for="n0">招募幾人？</label><input type="text" inputmode="numeric" id="n0" autocomplete="off" placeholder="例如：240"></div>
+      <div id="nxBox"><label class="fld" for="nx">注意力檢核排除幾人？</label><input type="text" inputmode="numeric" id="nx" autocomplete="off" placeholder="例如：12"></div>
+      <div><label class="fld" for="nd">中途退出幾人？</label><input type="text" inputmode="numeric" id="nd" autocomplete="off" placeholder="沒有就填 0"></div>
+    </div>
+    <p class="note" id="stale" hidden>前面的內容或人數改過，但是這一段保留了您修改的文字。要換成新的內容，請按「重新組成」，或自己在初稿修改。</p>
+    <h3><label for="para">初稿</label></h3>
+    <textarea id="para" style="min-height:420px"></textarea>
+    <div class="row gap"><button type="button" id="cp">複製初稿</button><button type="button" id="re">重新組成</button></div>
+    <details class="learn"><summary>看英文寫法</summary>
+      <p class="gap">This study used a 2 (self-disclosure: present vs. absent) × 2 (product type: beauty vs. consumer electronics) between-subjects design. A total of 240 consumers were recruited. Twelve failed an attention check administered before random assignment and were excluded; the remaining 228 were randomly assigned to one of the four conditions. Participants read a product recommendation post by a fictitious influencer. In the self-disclosure condition, the influencer shared a personal flaw; in the no-disclosure condition, the influencer did not mention anything personal. The layout, length, and price were held similar across conditions. After reading the post, participants completed measures of perceived authenticity and purchase intention, followed by a manipulation check and demographic questions.</p>
+      <p class="soft">範例中的人數只是舉例。研究已經做完時，英文用過去式。</p>
+    </details>
+    <details class="learn"><summary>讀一篇真實實驗：用多個實驗逐步回答問題</summary>
+      <p class="gap">作者先分析網站上的評論，發現有髒話的評論得到較多「有用」的評價。這只說明兩件事有關係，所以再用四個實驗檢驗因果：</p>
+      <dl class="terms">
+        <div><dt>實驗 1a</dt><dd>髒話有沒有效果？有髒話時，產品態度比較好。</dd></div>
+        <div><dt>實驗 1b</dt><dd>換成其他加強語氣的詞，效果一樣嗎？髒話組比另外兩組都好。</dd></div>
+        <div><dt>實驗 2</dt><dd>髒話愈多愈好嗎？兩個比零個、五個都好。</dd></div>
+        <div><dt>實驗 3</dt><dd>遮蔽或說得委婉，效果一樣嗎？未遮蔽（5.82）高於遮蔽（5.58，<i>p</i> = .014），和委婉（5.68）沒有顯著差異（<i>p</i> = .15）。</dd></div>
+      </dl>
+      <p>實驗不是愈多愈好。先想清楚這個實驗回答了什麼、還留下什麼問題，再決定要不要做下一個。</p>
+      <p class="soft">想自己分析這四個實驗，請到「<a href="../data/">練習資料</a>」下載模擬資料和指令。模擬資料不是論文的原始資料。</p>
+    </details>
+    <h3 style="margin-top:24px">正式實驗前的自我檢查</h3>
+    <p class="soft">全部勾選之後，就可以先按「完成」。還沒填人數時，首頁會顯示「待補人數」；收完資料再回來補上。</p>
+    <div id="checks"></div>
+    <details id="aiBox"></details>
+    <p class="err" id="e4" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b4">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+    <p class="soft gap">收完資料後，到「<a href="../analysis/">選擇分析方法</a>」選擇統計檢定。</p>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202612301600"></script>
+<script src="../check.js?v=202612290200"></script>
+<script src="./experiment.js?v=202612301600"></script>
+<script src="../folder.js?v=202612290200"></script>
+<script src="../newver.js"></script>
+</body>
+</html>
