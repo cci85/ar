@@ -85,7 +85,7 @@
     const L = S.T; $("listBox").hidden = L.length < 2 && !TT().length; if (L.length < 2) { $("listBox").hidden = true; return; }
     $("list").replaceChildren(...L.map((x, i) => { const r = Stat.check(x); return el("li", {}, el("div", {}, el("b", {}, `${i + 1}. ${WN(whereOf(x))}　`), r.err ? "" : r.apa, el("div", { className: "soft" }, state(x) + (i === S.i ? "（正在填寫）" : ""))), el("div", {}, el("button", { type: "button", className: "plain", disabled: i === S.i, onclick: () => { S.i = i; save(); msg("e0"); form(); $("formT").scrollIntoView({ block: "center" }); } }, "修改"), el("button", { type: "button", className: "plain", onclick: () => { S.T.splice(i, 1); S.i = Math.max(0, S.i > i ? S.i - 1 : Math.min(S.i, S.T.length - 1)); edit(); form(); } }, "刪除"))); }));
   }
-  $("add").onclick = () => { const m = errOf(S.T[S.i]); if (stop("e0", m)) return; S.T.push({}); S.i = S.T.length - 1; edit(); form(); $("formT").scrollIntoView({ block: "center" }); };
+  $("add").onclick = () => { const m = errOf(S.T[S.i]); if (stop("e0", m)) return; const { k, pair, zt, sy } = S.T[S.i]; S.T.push({ k, pair, zt, sy });   /* 沿用上一個檢定的種類 */ S.i = S.T.length - 1; edit(); form(); $("formT").scrollIntoView({ block: "center" }); };
   function miss0() {
     if (S.skip) return null; const L = TT(); if (!L.length) return errOf(S.T[S.i] || {}) || ["請至少填寫一個檢定。"];
     const b = S.T.findIndex(x => !isNew(x) && errOf(x)); if (b < 0) return null; if (S.i !== b && S.stage === 0) { S.i = b; form(); } return [`第 ${b + 1} 個檢定：${errOf(S.T[b])[0]}`, errOf(S.T[b])[1]];
@@ -95,11 +95,17 @@
     const D = [["H1 資訊價值 → 擬社會關係", "0.174", "2.097", "0.036"], ["H2 娛樂價值 → 擬社會關係", "0.134", "1.699", "0.089"], ["H3 真實性 → 擬社會關係", "0.309", "2.799", "0.005"], ["H4 相似性 → 擬社會關係", "0.230", "2.459", "0.014"], ["H5 擬社會關係 → 品牌可信度", "0.550", "7.683", "0.000"], ["H6 擬社會關係 → 購買意願", "0.490", "7.615", "0.000"], ["H7 說服知識的調節（品牌可信度）", "-0.077", "2.360", "0.018"], ["H8 說服知識的調節（購買意願）", "0.033", "0.967", "0.334"]];
     const box = el("div", { className: "scroll" }); box.innerHTML = AR.tableHtml(["假說與路徑", "係數", "t 值", "論文的 p 值", "重新計算", "APA 寫法"], D.map(([n, m, s, p]) => { const r = Stat.check({ k: 4, zt: 1, sy: 1, m, s, p }); return [n, m, s, p, r.now, r.apa]; }));
     const src = el("p", { className: "soft" }, "資料來源："); src.append(el("a", { href: "https://doi.org/10.1057/s41599-023-02512-1", target: "_blank", rel: "noopener" }, "Liu & Zheng (2024)"), "，表 4。論文採 ", el("a", { href: "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener" }, "CC BY 4.0"), " 授權。變數的中文名稱、重新計算的 p 值與信賴區間，都是網站整理的，不是論文原文。");
-    $("ex").append(el("p", { className: "gap" }, "8 個假說的 p 值，和 t 值重新計算的結果都一致。改成 APA 格式時，要注意三件事："), el("ul", { className: "do" }, el("li", {}, "H5 和 H6 的 0.000，要寫成 p < .001。"), el("li", {}, "p 值不可能超過 1，不寫小數點前面的 0；係數可能超過 1，所以要寫。"), el("li", {}, "表 4 沒有信賴區間。這裡用係數和 t 值推算，讓讀者知道估計有多精確。")), box, el("p", { className: "soft" }, "論文沒有列出 t 值的自由度，所以用常態分配計算。這是工具自己的做法。"), src);
+    $("ex").append(el("p", { className: "gap" }, "8 個假說的 p 值，和 t 值重新計算的結果都一致。改成 APA 格式時，要注意四件事："), el("ul", { className: "do" }, el("li", {}, "H5 和 H6 的 0.000，要寫成 p < .001。"), el("li", {}, "p 值不可能超過 1，不寫小數點前面的 0；係數可能超過 1，所以要寫。"), el("li", {}, "表 4 沒有信賴區間。這裡用係數和 t 值推算，讓讀者知道估計有多精確。"), el("li", {}, "H7 的係數是負的，t 值卻是正的。論文沒有說明原因，可能是只列出 t 值的絕對值。論文的內文也寫負向調節，所以方向要看係數。")), box, el("p", { className: "soft" }, "論文沒有列出 t 值的自由度，所以用常態分配計算。這是工具自己的做法。"), src);
   })();
 
   /* 2 結果段落 */
   const groups = () => { const n = HS().length; return [-1, ...(n ? HS().map((_, i) => i) : [-3]), -2]; };
+  // 樣本的單位：問卷用「份」，實驗用「人」
+  const U = () => S.unit ? "人" : "份", GOT = () => S.unit ? "招募" : "回收";
+  function unit() {
+    $("unit").replaceChildren(pills("樣本用什麼單位？", "unitR", ["份（問卷）", "人（實驗）"], S.unit || 0, j => { S.unit = j; edit(); msg("e1"); unit(); sum(); sync(); }));
+    $("gotL").textContent = `${GOT()}幾${U()}？`; $("keptL").textContent = `保留幾${U()}？`; $("dropL").textContent = `為什麼刪除？各幾${U()}？（沒有刪除就空白）`; $("drop").placeholder = `例如：填答太快 5 ${U()}、未通過注意力檢核 9 ${U()}`;
+  }
   const int = s => { const x = Stat.num(s); return x && Number.isInteger(x.v) && x.v >= 0 ? x.v : null; };
   function clash(i) {   // 結論選「支持」，但是檢定未達顯著
     if (S.con[i] !== 0) return ""; const L = TT().filter(x => whereOf(x) === i).map(x => Stat.check(x)).filter(r => r.done).map(r => r.sig), n = L.filter(s => s === false).length;
@@ -109,7 +115,7 @@
   const old = () => { if (miss1() || S.para === S.auto) return false; const now = draft(); return now !== S.auto && now !== S.para && now !== S.seen; };
   function draw1() {
     $("sampN").hidden = !!S.skip; $("sampQ").hidden = !S.skip; if (V.length) $("rel").placeholder = V.slice(0, 3).map(v => v + " .88").join("\n");
-    $("r2Box").hidden = !hasR2(); ["got", "kept", "drop", "rel", "desc", "r2", "how", "samp"].forEach(k => { $(k).value = S[k] == null ? "" : S[k]; $(k).oninput = () => { S[k] = $(k).value; edit(); msg("e1"); sum(); sync(); }; });
+    unit(); $("r2Box").hidden = !hasR2(); ["got", "kept", "drop", "rel", "desc", "r2", "how", "samp"].forEach(k => { $(k).value = S[k] == null ? "" : S[k]; $(k).oninput = () => { S[k] = $(k).value; edit(); msg("e1"); sum(); sync(); }; });
     const ta = (id, name, o, k, ph, more) => { const a = el("textarea", { className: "short", id, value: o[k] || "", placeholder: ph }); a.oninput = () => { o[k] = a.value; edit(); msg("e1"); if (more) more(); sync(); }; return [el("label", { className: "fld", htmlFor: id }, name), a]; };
     const con = i => { const w = el("p", { className: "note gap" }), f = () => { const m = clash(i); w.hidden = !m; w.textContent = m; }; f();
       return [pills(`H${i + 1} 的結論`, "con" + i, ["支持", "部分支持", "未獲支持"], S.con[i], j => { S.con[i] = j; edit(); msg("e1"); f(); sync(); }), w]; };
@@ -123,7 +129,8 @@
   }
   function sum() {   // 人數是否加得起來，以及自由度是否符合人數
     const g = int(S.got), k = int(S.kept), d = (t(S.drop).match(/\d+(?=\s*(份|人|位|筆))/g) || []).reduce((a, b) => a + +b, 0), m = [];
-    if (g != null && k != null) { if (k > g) m.push("保留的份數比回收的多。"); else if (d !== g - k) m.push(`回收 ${g} 份，保留 ${k} 份，應該刪除 ${g - k} 份；刪除原因加起來是 ${d} 份。`); }
+    if (g != null && k != null) { if (k > g) m.push(`保留的${U()}數比${GOT()}的多。`); else if (d !== g - k) m.push(`${GOT()} ${g} ${U()}，保留 ${k} ${U()}，應該刪除 ${g - k} ${U()}；刪除原因加起來是 ${d} ${U()}。`); }
+    if (new RegExp(`\\d\\s*${S.unit ? "份" : "人"}`).test(t(S.drop))) m.push(`刪除原因寫「${S.unit ? "份" : "人"}」，和上面選的單位「${U()}」不同。`);
     if (k != null && !S.skip) TT().forEach((x, i) => { const r = Stat.check(x); if (r.err) return; const e = x.k === 0 && !x.pair || x.k === 2 ? k - 2 : null; if (x.k <= 3 && x.k !== 1 && r.df >= k) m.push(`${WN(whereOf(x))} 的自由度是 ${r.df}，不應該比人數多。`); else if (e != null && r.df !== e && Number.isInteger(r.df)) m.push(`${WN(whereOf(x))} 的自由度是 ${r.df}，${k} 人通常是 ${e}。請說明少掉的人數。`); });
     $("sumW").hidden = !m.length; $("sumW").textContent = m.join("");
   }
@@ -139,7 +146,7 @@
   function draft() {
     if (S.skip) return [flat(S.samp) + "。", ...t(S.free).split("\n").map(end).filter(Boolean).map(x => x + "。")].join("\n\n");
     const g = int(S.got), k = int(S.kept), out = [], one = x => { const r = Stat.check(x); return join(end(x.find), "，" + r.apa) + (!r.done ? TODO : !r.ok && x.why === 2 ? `（${end(x.note)}）` : ""); };
-    out.push((g === k ? `本研究共回收 ${g} 份有效樣本。` : join(`本研究共回收 ${g} 份，刪除`, end(S.drop).replace(/^(因為|刪除)/, ""), "後，", `保留 ${k} 份有效樣本。`)) + rel() + desc() + (blank(S.how) ? "" : `${HS().length ? "為檢驗研究假說，" : ""}本研究${end(S.how).replace(/^本研究/, "")}。`) + r2());
+    out.push((g === k ? S.unit ? `本研究共招募 ${g} 人，全部納入分析。` : `本研究共回收 ${g} 份有效樣本。` : join(`本研究共${GOT()} ${g} ${U()}，刪除`, end(S.drop).replace(/^(因為|刪除)/, ""), "後，", `保留 ${k} ${S.unit ? "人" : "份有效樣本"}。`)) + rel() + desc() + (blank(S.how) ? "" : `${HS().length ? "為檢驗研究假說，" : ""}本研究${end(S.how).replace(/^本研究/, "")}。`) + r2());
     groups().forEach(w => {
       const L = TT().filter(x => whereOf(x) === w); if (!L.length && w < 0) return; const c = w >= 0 ? `，H${w + 1} ${["獲得支持", "獲得部分支持", "未獲支持"][S.con[w]]}。` : "。", s = L.length ? L.map(one) : [end(S.hf[w])];
       out.push({ "-1": "操弄檢核顯示，", "-2": "事後增加的補充分析顯示，" }[w] ? { "-1": "操弄檢核顯示，", "-2": "事後增加的補充分析顯示，" }[w] + s.join("。") + c : s.join("。") + c);
@@ -148,12 +155,15 @@
   }
   function miss1() {
     if (S.skip) return blank(S.samp) ? ["請填寫「分析了哪些資料」。", "samp"] : blank(S.free) ? ["請填寫「主要發現」。", "free"] : null;
-    if (int(S.got) == null) return ["回收的份數請填整數。", "got"]; if (int(S.kept) == null) return ["保留的份數請填整數。", "kept"]; if (int(S.kept) > int(S.got)) return ["保留的份數比回收的多。", "kept"]; if (int(S.got) !== int(S.kept) && blank(S.drop)) return ["請說明為什麼刪除，以及各幾份。", "drop"]; if (R2().some(m => !m)) return ["R² 請寫成「購買意願 .35」，一行寫一個，數字在 0 與 1 之間。", "r2"];
+    if (int(S.got) == null) return [`${GOT()}的${U()}數請填整數。`, "got"]; if (int(S.kept) == null) return [`保留的${U()}數請填整數。`, "kept"]; if (int(S.kept) > int(S.got)) return [`保留的${U()}數比${GOT()}的多。`, "kept"]; if (int(S.got) !== int(S.kept) && blank(S.drop)) return [`請說明為什麼刪除，以及各幾${U()}。`, "drop"]; if (R2().some(m => !m)) return ["R² 請寫成「購買意願 .35」，一行寫一個，數字在 0 與 1 之間。", "r2"];
     for (const g of groups()) { const L = TT().map((x, i) => [x, i]).filter(([x]) => whereOf(x) === g), b = L.find(([x]) => blank(x.find)); if (b) return [`請填寫 ${WN(g)} 的發現。`, "find" + b[1]]; if (g >= 0 && !L.length && blank(S.hf[g])) return [`請填寫 H${g + 1} 的發現。`, "hf" + g]; if (g >= 0 && S.con[g] == null) return [`請選擇 H${g + 1} 的結論。`]; }
     return null;
   }
   // 遮住統計數字。符號後面要接等號、大於或小於
-  const SYM = "(?:Cramér's V|Cronbach's α|ΔR²|ηp²|η²|χ²|R²|Q²|f²|SD|SE|df|[tFrbBzpdMNnβα])", mask = s => s.replace(new RegExp(`[，,]?\\s*(?:平均數差異為 -?[\\d.]+|(?<![A-Za-z])${SYM}(?:\\([^)]*\\))?\\s*[=<>＝＜＞]\\s*-?[\\d.]+(?:（單尾）|（校正後）)?|\\d+% ?CI\\s*\\[[^\\]]*\\])`, "g"), "").replace(/[（(][\s，,、]*[)）]/g, "").replace(/ ?[\d.]+% ?(?=的變異)/g, "").replace(/，(?=[，。])/g, "").replace(/([\u4e00-\u9fff]) +(?=[，。])/g, "$1");
+  const HIDE = "＿＿", SYM = "(?:Cramér's V|ΔR²|ηp²|η²|χ²|R²|Q²|f²|SD|SE|df|[tFrbBzpdMNnβ])", mask = s => s.replace(new RegExp(`[，,]?\\s*(?:平均數差異為 -?[\\d.]+|(?<![A-Za-z])${SYM}(?:\\([^)]*\\))?\\s*[=<>＝＜＞]\\s*-?[\\d.]+(?:（單尾）|（校正後）)?|\\d+% ?CI\\s*\\[[^\\]]*\\])`, "g"), "").replace(/[（(][\s，,、]*[)）]/g, "").replace(/ ?[\d.]+% ?(?=的變異)/g, "").replace(/，(?=[，。])/g, "").replace(/([\u4e00-\u9fff]) +(?=[，。])/g, "$1")
+    // 寫在句子裡的數字（信度、間接效果、平均數等）換成空格。保留顯著水準、表和圖的編號、軟體版本
+    .replace(/((?:CI|信賴區間)[^\[［。]{0,4})[\[［][^\]］]*[\]］]/g, "$1" + HIDE)
+    .replace(/(?<![\dA-Za-z.])(?<![表圖錄]\s*)(?<!(?:SPSS|Stata|SmartPLS|AMOS|PROCESS|Mplus|LISREL|jamovi|JASP|\bR|版本?)(?: Statistics)?\s*)(?:(?<!\d)[-−])?(?:\d[\d,]*)?\.\d+(?![\d.]*\.\d)%?/gi, (m, i, a) => /^0?\.05$/.test(m) && (/^\s*的?(統計)?(顯著)?(水準|標準)/.test(a.slice(i + m.length)) || /(顯著水準|α)\s*(為|是|設為|設定為|=)?\s*$/.test(a.slice(0, i))) ? m : HIDE);
   // 未達顯著，卻寫成沒有影響。「沒有顯著影響」不算
   const NONE = /(沒有|沒|並無|無|不會|不|未)(?:產生|造成|存在|直接|明顯)?(影響|效果|效應|差異|差別|不同|關係|關聯|相關|關(?![於係聯])|作用|交互作用|調節|中介)/, NOT = "未達顯著，不表示沒有影響、差異或關聯。請寫成「未達顯著」，例如「兩者的關聯未達顯著」。";
   const BAD = [[/證明/, "一次研究不能證明，請改成「支持」。"], [/高達|低至|僅有|驚人|令人[\u4e00-\u9fff]{2}|可惜|遺憾/, "這是評價，請只寫出數字和方向。"], [/(邊緣|接近|趨近|略為|幾乎)顯著/, "依事先設定的 .05 標準，沒有顯著就寫「未達顯著」。"], [/可能是?因為|原因可能|建議|應該|可以優先/, "這是在解釋或建議，請移到討論。"], [/[pP]\s*[=＝]\s*0?\.000/, "p 值不會等於 0，請寫成 p < .001。"], [/(完全|沒有任何)(相同|沒有差異|差異|影響)/, "沒有顯著，不表示完全相同或沒有影響。"], [new RegExp(TODO), "還有 p 值和統計量不一致，請回到「1 核對數字」處理。"]];

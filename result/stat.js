@@ -74,7 +74,7 @@ const Stat = (() => {
     const L = [], ci = (l, h, w) => `95% CI [${w(l)}, ${w(h)}]`, sy = x.sy ? "β" : "b";
     const off = q.m && q.se && k !== 4 && (() => { const c = Math.abs(v("m")), e = v("se"); return Math.max(0, c - q.m.u) / (e + q.se.u) > m + q.s.u + E || (e > q.se.u && (c + q.m.u) / (e - q.se.u) < m - q.s.u - E); })();
     if (off) H.push(`${k === 3 ? "係數" : "平均數差異"}除以標準誤是 ${fx(Math.abs(v("m") / v("se")))}，和 t 值不同，請核對報表。`);
-    if (q.m && k !== 4 && v("m") * s < 0) H.push(`${k === 3 ? "係數" : "平均數差異"}和 t 值的正負號不同，請核對報表。`);
+    if (q.m && v("m") * s < 0) H.push(k !== 4 ? `${k === 3 ? "係數" : "平均數差異"}和 t 值的正負號不同，請核對報表。` : v("m") < 0 ? `係數是負的，${x.zt ? "t" : "z"} 值是正的。有些論文或報表只列出絕對值。請核對報表，並確認係數的正負號沒有抄錯。` : `係數是正的，${x.zt ? "t" : "z"} 值是負的，請核對報表。`);
     if (k === 0) {
       L.push(`t(${df(a)}) = ${fx(s)}`, ps);
       if (x.pair) L.push(`d = ${fx(s / Math.sqrt(a + 1))}`);

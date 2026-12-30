@@ -38,11 +38,12 @@
     <h2 tabindex="-1">把結果寫成段落</h2>
     <h3>樣本與信度</h3>
     <div id="sampN">
+      <div id="unit"></div>
       <div class="names">
-        <div><label class="fld" for="got">回收幾份？</label><input type="text" inputmode="numeric" id="got" autocomplete="off"></div>
-        <div><label class="fld" for="kept">保留幾份？</label><input type="text" inputmode="numeric" id="kept" autocomplete="off"></div>
+        <div><label class="fld" for="got" id="gotL">回收幾份？</label><input type="text" inputmode="numeric" id="got" autocomplete="off"></div>
+        <div><label class="fld" for="kept" id="keptL">保留幾份？</label><input type="text" inputmode="numeric" id="kept" autocomplete="off"></div>
       </div>
-      <label class="fld" for="drop">為什麼刪除？各幾份？（沒有刪除就空白）</label><input type="text" id="drop" autocomplete="off" placeholder="例如：填答太快 5 份、未通過注意力檢核 9 份">
+      <label class="fld" for="drop" id="dropL">為什麼刪除？各幾份？（沒有刪除就空白）</label><input type="text" id="drop" autocomplete="off" placeholder="例如：填答太快 5 份、未通過注意力檢核 9 份">
       <p class="note gap" id="sumW" hidden></p>
       <label class="fld" for="rel">信度（選填），一行寫一個變數</label><textarea class="short" id="rel" placeholder="變數名稱 .88"></textarea>
       <label class="fld" for="desc">平均數和標準差寫在哪裡？（選填）</label><input type="text" id="desc" autocomplete="off" placeholder="例如：表 1">
@@ -65,7 +66,7 @@
       <p class="err" id="e4" aria-live="polite"></p>
       <div id="words"></div>
       <h3>遮住數字，還看得懂嗎？</h3>
-      <p class="soft">下面是遮住統計數字之後的文字。讀者仍然要知道您發現了什麼。</p>
+      <p class="soft">下面是遮住統計數字之後的文字，句子裡的數字用「＿＿」代替。讀者仍然要知道您發現了什麼。</p>
       <pre id="mask"></pre>
     </div>
     <div class="row between" style="margin-top:20px"><button type="button" id="b1">上一步</button><button type="button" class="main" id="x1">下一步</button></div>
@@ -100,8 +101,8 @@
 <script src="../docx-report.js?v=202612231200"></script>
 <script src="../record.js?v=202612290200"></script>
 <script src="../check.js?v=202612290200"></script>
-<script src="./stat.js?v=202612300100"></script>
-<script src="./result.js?v=202612300100"></script>
+<script src="./stat.js?v=202612300200"></script>
+<script src="./result.js?v=202612300200"></script>
 <script src="../folder.js?v=202612290200"></script>
 <script src="../newver.js"></script>
 </body>
