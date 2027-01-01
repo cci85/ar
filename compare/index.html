@@ -12,57 +12,70 @@
 <nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
 <main class="narrow">
   <h1>第4步　文獻比較表</h1>
-  <ol class="stages four" id="stages"><li>1 自己整理</li><li>2 NotebookLM</li><li>3 核對</li><li>4 比較表</li></ol>
-  <section class="card" id="need" hidden><h2>需要先有文獻</h2><p>第4步要比較文獻，請先在第3步留下至少 2 篇。</p><a class="btn main" href="../literature/">回到第3步</a></section>
+  <ol class="stages" id="stages" style="grid-template-columns:repeat(3,minmax(0,1fr))"><li>1 AI 整理</li><li>2 核實 2 篇</li><li>3 比較表</li></ol>
   <div id="app">
   <section class="card" data-stage="0">
-    <p class="count" id="mn"></p>
-    <h2 tabindex="-1">自己先整理 2 篇文獻</h2>
-    <p class="soft">打開文獻，自己找答案，用自己的話寫，先不要問 AI。</p>
-    <label class="fld" for="pick">選擇文獻</label><select id="pick"></select>
-    <div id="mf"></div>
-    <p class="err" id="e0" aria-live="polite"></p>
-    <div class="row between"><button type="button" id="mp">上一篇</button><button type="button" class="main" id="mx"></button></div>
+    <h2 tabindex="-1">請 NotebookLM 整理全部文獻</h2>
+    <p class="soft">NotebookLM 已經改名為 Gemini Notebook，打開後看到新名稱是正常的。</p>
+    <h3>① 打開第3步建立的筆記本</h3>
+    <p class="soft">開啟：<a href="https://notebooklm.google.com/" target="_blank" rel="noopener">Gemini Notebook（原 NotebookLM）</a></p>
+    <h3>② 填寫篇數</h3>
+    <div class="names">
+      <div><label class="fld" for="n">筆記本裡有幾篇文獻？</label><input type="text" inputmode="numeric" id="n" maxlength="3" autocomplete="off"></div>
+      <div><label class="fld" for="b">每次整理幾篇？</label><input type="text" inputmode="numeric" id="b" maxlength="3" autocomplete="off"></div>
+    </div>
+    <p class="soft">篇數請看筆記本左邊的來源清單。每次建議 10 到 20 篇，太多容易中斷或漏掉。</p>
+    <h3>③ 複製 Prompt，貼到中間的對話框</h3>
+    <p class="soft">篇數會自動放進 Prompt，不用自己修改。</p>
+    <button type="button" class="main" id="cp">複製 Prompt</button>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <h3><label for="paste">④ 把回覆全部貼在這裡</label></h3>
+    <p class="soft" id="how"></p>
+    <textarea id="paste" placeholder="第一作者（年份）；研究對象；自變數；…"></textarea>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div id="got" hidden>
+      <div class="live"><p><b id="cnt"></b></p><p class="soft" id="cntS"></p></div>
+      <div class="row gap" id="fillR"><button type="button" id="cpF">複製補漏 Prompt</button></div>
+      <p class="err" id="e4b" aria-live="polite"></p>
+      <div id="dupBox" hidden><p class="note">下面的文獻，作者和年份相同。請確認是不是同一篇，重複的請刪除。</p><ul class="review" id="dup"></ul></div>
+      <details><summary>查看已經讀到的文獻</summary><ol class="do gap" id="refs"></ol><div class="row"><button type="button" id="clr">全部清除，重新貼上</button></div></details>
+    </div>
+    <p class="err" id="e5" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x1">開始核實</button></div>
+    <details id="see"><summary>查看 Prompt</summary><pre id="pre"></pre></details>
   </section>
 
   <section class="card" data-stage="1" hidden>
-    <h2 tabindex="-1">請 NotebookLM 整理全部文獻</h2>
-    <h3>① 把留下的文獻 PDF 上傳到 NotebookLM</h3>
-    <p class="soft" id="upl"></p><p class="soft">開啟：<a href="https://notebooklm.google.com/" target="_blank" rel="noopener">NotebookLM</a></p>
-    <h3>② 複製 Prompt，貼到 NotebookLM</h3>
-    <button type="button" class="main" id="cp">複製 Prompt</button>
-    <p class="err" id="e1" aria-live="polite"></p>
-    <h3><label for="paste">③ 把整段回覆貼回來</label></h3>
-    <textarea id="paste" placeholder="第一作者（年份）；研究對象；自變數；…"></textarea>
-    <p class="err" id="e2" aria-live="polite"></p>
-    <div class="row between"><button type="button" id="b1">回到自己整理</button><button type="button" class="main" id="x1">開始核對</button></div>
-    <details><summary>查看 Prompt</summary><pre id="pre"></pre></details>
-  </section>
-
-  <section class="card" data-stage="2" hidden>
     <p class="count" id="cn"></p>
-    <h2 tabindex="-1" id="ct"></h2>
-    <p class="soft">兩邊不一樣時，回原文確認，再選哪一個正確。</p>
+    <h2 tabindex="-1">隨機抽 2 篇，核實 AI 整理得對不對</h2>
+    <ol class="do">
+      <li>打開這篇文獻的 PDF，按 Ctrl + F（Mac 按 Command + F）。</li>
+      <li>按下面的關鍵字就會複製，貼到 PDF 的搜尋欄。</li>
+      <li>找到對應的句子，貼回來，再決定 AI 整理得對不對。</li>
+    </ol>
+    <p class="soft">找不到時，換另一個關鍵字。完全不能搜尋的 PDF 可能是掃描檔，請直接翻閱。</p>
     <div id="rowPick"></div>
     <div id="cf"></div>
     <p class="err" id="e3" aria-live="polite"></p>
     <div class="row between"><button type="button" id="cb">上一步</button><button type="button" class="main" id="cx"></button></div>
   </section>
 
-  <section class="card" data-stage="3" hidden>
+  <section class="card" data-stage="2" hidden>
     <h2 tabindex="-1">我的文獻比較表</h2>
     <p class="note" id="vnote"></p>
+    <p class="soft">和研究不相關的文獻，按「不列入」。拿不準時，先看摘要再決定。</p>
     <div class="scroll" id="tb" tabindex="0" role="region" aria-label="文獻比較表"></div>
+    <div id="outBox" hidden><h3>不列入的文獻</h3><p class="soft">這些文獻不會進入第5步。請在 NotebookLM 的來源清單也取消勾選，避免之後查證時用到。</p><ul class="review" id="outL"></ul></div>
     <h3>怎麼看這張表</h3>
     <ul class="do"><li><b>共識：</b>由上往下看「主要發現」，哪些結果一樣？</li><li><b>矛盾：</b>哪些結果相反？對照「研究對象」，看看可能的原因。</li><li><b>不足：</b>哪些變數關係、中介或調節變數還沒有人研究？</li></ul>
     <p class="err" id="e4" aria-live="polite"></p>
-    <div class="row between"><button type="button" id="b3">回到核對</button><span class="row"><button type="button" id="cpT">複製表格</button><button type="button" class="main" id="done">下一步：文獻結論</button></span></div>
+    <div class="row between"><button type="button" id="b3">回到核實</button><span class="row"><button type="button" id="cpT">複製表格</button><button type="button" class="main" id="done">下一步：文獻結論</button></span></div>
   </section>
   </div>
 </main>
 <script src="../core.js?v=202612231200"></script>
-<script src="./compare.js?v=202612231200"></script>
-<script src="../folder.js?v=202701020030"></script>
+<script src="./compare.js?v=202701020200"></script>
+<script src="../folder.js?v=202701020100"></script>
 <script src="../newver.js"></script>
 </body>
 </html>

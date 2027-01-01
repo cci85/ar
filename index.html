@@ -19,7 +19,7 @@
     <li><span class="no">1</span><h3>選題</h3><a class="tool" href="./topic/"><strong>寫出暫定的研究問題</strong><span>認識研究架構，回答 5 題選擇題，再由 AI 補問。</span><em id="st1">未開始</em></a></li>
     <li><span class="no">2</span><h3>關鍵字</h3><a class="tool" href="./keywords/"><strong>產生檢索字串</strong><span>用研究問題找出中英文關鍵字，並試著搜尋。</span><em id="st2">未開始</em></a></li>
     <li><span class="no">3</span><h3>文獻與 Zotero</h3><a class="tool" href="./literature/"><strong>搜尋、挑選、存入 Zotero</strong><span>學會用 Zotero，並判斷哪些文獻要留下。</span><em id="st3">未開始</em></a></li>
-    <li><span class="no">4</span><h3>文獻比較表</h3><a class="tool" href="./compare/"><strong>整理每篇文獻</strong><span>先自己整理，再和 NotebookLM 的結果核對。</span><em id="st4">未開始</em></a></li>
+    <li><span class="no">4</span><h3>文獻比較表</h3><a class="tool" href="./compare/"><strong>整理每篇文獻</strong><span>請 NotebookLM 分批整理，再隨機抽 2 篇核實。</span><em id="st4">未開始</em></a></li>
     <li><span class="no">5</span><h3>文獻結論</h3><a class="tool" href="./conclusion/"><strong>確認研究問題</strong><span>找出共識、矛盾與不足，再維持或修改研究問題。</span><em id="st5">未開始</em></a></li>
     <li><span class="no">6</span><h3>假說推導</h3><a class="tool" href="./hypothesis/"><strong>把箭頭寫成假說</strong><span>先寫出假說與理由，再請 NotebookLM 檢查。</span><em id="st6">未開始</em></a></li>
   </ol>
@@ -55,7 +55,7 @@
 <script src="./core.js?v=202612231200"></script>
 <script src="./frame.js?v=202612231200"></script>
 <script src="./docx-report.js?v=202612231200"></script>
-<script src="./record.js?v=202701020030"></script>
+<script src="./record.js?v=202701020100"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
@@ -65,7 +65,7 @@ function show() {
     t.done ? "已完成" : t.qs ? `已答 ${(t.ans || []).filter(a => a && a.done).length}／5 題` : t.topic || t.intro ? "進行中" : NO,
     k.done ? "已完成" : k.res || k.raw ? "進行中" : NO,
     l.done ? "已完成" : (l.items || []).length ? `留下 ${kept} 篇` : l.zi || l.stage ? "進行中" : NO,
-    m.done ? "已完成" : m.mine ? "進行中" : NO,
+    m.done ? "已完成" : m.mine || m.raw ? "進行中" : NO,
     c.done ? "已完成" : c.mine ? "進行中" : NO,
     y.done ? "已完成" : (y.h || []).length ? "進行中" : NO];
   $("stMet").textContent = d.method ? (d.method.done ? "已完成" : "進行中") : NO;
@@ -94,7 +94,7 @@ $("clr").onclick = async () => {
 };
 show(); window.addEventListener("pageshow", show);
 </script>
-<script src="./folder.js?v=202701020030"></script>
+<script src="./folder.js?v=202701020100"></script>
 <script src="./newver.js"></script>
 </body>
 </html>

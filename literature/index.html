@@ -12,7 +12,7 @@
 <nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
 <main class="narrow">
   <h1>第3步　文獻與 Zotero</h1>
-  <ol class="stages three" id="stages"><li>1 準備 Zotero</li><li>2 挑選文獻</li></ol>
+  <ol class="stages three" id="stages"><li>1 準備 Zotero</li><li>2 放進 NotebookLM</li></ol>
 
   <section class="card" data-stage="0">
     <p class="count" id="zn"></p>
@@ -25,20 +25,46 @@
 
   <div data-stage="1" hidden>
     <section class="card">
-      <h2 tabindex="-1" id="ft">判斷一篇文獻</h2>
-      <p class="soft">一邊搜尋，一邊記錄。先讀標題和摘要，再回答三個問題。<a href="../keywords/">查看檢索字串</a></p>
+      <h2 tabindex="-1">把文獻放進 NotebookLM</h2>
+      <p class="soft">NotebookLM 已經改名為 Gemini Notebook，打開後看到新名稱是正常的。</p>
+      <p class="soft">第4步會請 NotebookLM 整理全部文獻。看完比較表，還可以拿掉不相關的文獻。</p>
+      <ol class="do">
+        <li>打開 <a href="https://notebooklm.google.com/" target="_blank" rel="noopener">Gemini Notebook（原 NotebookLM）</a>，建立一個新的筆記本，命名為「<span id="nbN"></span>」。</li>
+        <li>把 Zotero 資料夾裡的文獻 PDF 全部上傳。</li>
+        <li>核對篇數，確認沒有漏掉。只有書目、沒有 PDF 的文獻，要先找到全文。</li>
+      </ol>
+      <label class="chk"><input type="checkbox" id="nlm"> 已經全部放進 NotebookLM</label>
+    </section>
+    <section class="card gap">
+      <h2 tabindex="-1" id="ft">判斷一篇文獻（選用）</h2>
+      <p class="soft">想練習判斷，或要留下挑選文獻的理由時再用；不填也可以到下一步。一次處理一篇。<a href="../keywords/">查看檢索字串</a></p>
+      <h3>① 在 Zotero 選一篇文獻，複製 APA 格式</h3>
+      <details id="how"><summary>查看步驟</summary>
+        <ol class="do">
+          <li>在 Zotero 點有篇名的那一列，不要點下面縮排的 PDF。</li>
+          <li>在那一列按右鍵，選「由項目來建立參考文獻表」（Create Bibliography from Item）。</li>
+          <li>引用文獻樣式選 APA 第 7 版（American Psychological Association 7th edition）。</li>
+          <li>輸出模式選「參考文獻表」，輸出方法選「複製到剪貼簿」，再按確定。</li>
+        </ol>
+        <p class="soft">Zotero 的版本不同，名稱可能略有不同。</p>
+      </details>
+      <h3><label for="ref">② 貼上 APA 格式</label></h3>
+      <textarea class="short" id="ref" placeholder="例如：Lou, C., &amp; Yuan, S. (2019). Influencer marketing: How message value and credibility affect consumer trust of branded content on social media. Journal of Interactive Advertising, 19(1), 58–73."></textarea>
+      <p class="err" id="eR" aria-live="polite"></p>
+      <p class="soft">貼上之後，會自動填好下面三格，請核對一次。還沒存進 Zotero 的文獻，可以自己填。</p>
       <div class="names lit">
         <div><label class="fld" for="au">第一作者</label><input type="text" id="au" autocomplete="off" placeholder="例如：Lou"></div>
         <div><label class="fld" for="yr">年份</label><input type="text" id="yr" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="例如：2019"></div>
       </div>
       <label class="fld" for="ti">篇名</label><input type="text" id="ti" autocomplete="off">
+      <h3 style="margin-top:24px">③ 讀標題和摘要，再評估</h3>
       <div id="qs"></div>
       <label class="fld" for="wy">為什麼這樣決定？寫一句話就好</label><input type="text" id="wy" autocomplete="off">
       <p class="err" id="e1" aria-live="polite"></p>
       <div class="row between"><button type="button" id="cancel" hidden>取消修改</button><span></span><button type="button" class="main" id="add">加入清單</button></div>
     </section>
     <section class="card gap">
-      <h2>我的文獻清單</h2>
+      <h2>我的文獻清單（選用）</h2>
       <p class="soft" id="sum"></p>
       <ul class="review" id="list"></ul>
     </section>
@@ -65,8 +91,9 @@
   </div>
 </main>
 <script src="../core.js?v=202612231200"></script>
-<script src="./literature.js?v=202612231200"></script>
-<script src="../folder.js?v=202701020030"></script>
+<script src="../cite/parse.js?v=202612290200"></script>
+<script src="./literature.js?v=202701020130"></script>
+<script src="../folder.js?v=202701020100"></script>
 <script src="../newver.js"></script>
 </body>
 </html>

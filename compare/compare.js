@@ -1,88 +1,137 @@
-// 第4步 文獻比較表：自己整理 2 篇 → NotebookLM 整理全部 → 核對這 2 篇 → 比較表
+// 第4步 文獻比較表：NotebookLM 分批整理全部 → 隨機抽 2 篇，用關鍵字對照原文核實 → 比較表
 (() => {
   const $ = id => document.getElementById(id), blank = t => !String(t || "").trim();
-  const all = AR.load(), kept = ((all.lit || {}).items || []).filter(x => x.keep === 0), F = AR.COLS.slice(1);
-  if (kept.length < 2) { $("need").hidden = false; $("app").hidden = true; $("stages").hidden = true; return; }
-  const S = all.cmp = Object.assign({ stage: 0, at: 0, ca: 0, pick: [], mine: null, chk: [{}, {}] }, all.cmp), save = () => AR.save(all);
+  const all = AR.load(), F = AR.COLS.slice(1);
+  const S = all.cmp = Object.assign({ stage: 0, ca: 0, chk: [{}, {}] }, all.cmp), save = () => AR.save(all);
+  // 舊進度（先自己整理、再和 NotebookLM 比對）轉成新的格式；轉過來的核對結果不必補貼原文
+  if (!S.v) {
+    S.chk = S.chk.map((C, i) => { const m = (S.mine || {})[(S.pick || [])[i]] || {}, o = C.row == null ? {} : { row: C.row }; F.forEach(([f]) => { if (C.row != null && C[f] != null) o[f] = C[f] === 1 ? { d: 1, t: m[f] || "", old: true } : { d: 0, old: true }; }); return o; });
+    S.stage = Math.max(0, S.stage - 1); S.v = 2; if (S.nlm) S.n = String(S.nlm.length);
+  }
   const msg = (id, t, ok) => { $(id).textContent = t || ""; $(id).classList.toggle("ok", !!ok); };
   const el = (n, p, ...k) => { const e = Object.assign(document.createElement(n), p); e.append(...k); return e; };
-  const key = x => `${x.au}|${x.yr}|${x.ti}`, label = x => `${x.au}（${x.yr}）　${x.ti}`, find = k => kept.find(x => key(x) === k);
-  const HINT = { s: "例如：追蹤美妝網紅的大學生", X: "", M: "沒有就寫「無」", Y: "", f: "例如：自我揭露愈多，知覺真實性愈高", n: "通常在論文最後一節；沒有就寫「無」" };
-  [0, 1].forEach(i => { if (!find(S.pick[i])) S.pick[i] = key(kept.find(x => !S.pick.includes(key(x))) || kept[i]); });
-
   function go(n, quiet) {
     S.stage = n; save();
     document.querySelectorAll("[data-stage]").forEach(e => { e.hidden = +e.dataset.stage !== n; });
     [...$("stages").children].forEach((li, k) => { li.className = k < n ? "done" : k === n ? "now" : ""; });
-    [draw0, draw1, draw2, draw3][n]();
+    [draw1, draw2, draw3][n]();
     if (!quiet) { scrollTo(0, 0); document.querySelector(`[data-stage="${n}"] [tabindex="-1"]`).focus({ preventScroll: true }); }
   }
-  const M = i => (S.mine && S.mine[S.pick[i]]) || {};
-  function draw0() {
-    const i = S.at, k = S.pick[i]; $("mn").textContent = `第 ${i + 1} 篇／共 2 篇`;
-    $("pick").replaceChildren(...kept.filter(x => key(x) === k || key(x) !== S.pick[1 - i]).map(x => el("option", { value: key(x), selected: key(x) === k }, label(x))));
-    $("mf").replaceChildren(...F.flatMap(([f, t]) => { const a = el(f === "f" || f === "n" ? "textarea" : "input", { id: "m_" + f, value: M(i)[f] || "", placeholder: HINT[f], autocomplete: "off" }); if (a.tagName === "INPUT") a.type = "text"; else a.className = "short";
-      a.oninput = () => { S.mine = S.mine || {}; S.mine[k] = Object.assign({}, S.mine[k], { [f]: a.value }); S.chk[i] = {}; S.done = false; save(); msg("e0"); }; return [el("label", { className: "fld", htmlFor: "m_" + f }, t), a]; }));
-    $("mp").style.visibility = i ? "visible" : "hidden"; $("mx").textContent = i ? "下一步" : "下一篇"; msg("e0");
-  }
-  $("pick").onchange = () => { S.pick[S.at] = $("pick").value; S.chk[S.at] = {}; save(); draw0(); };
-  $("mp").onclick = () => { S.at = 0; go(0); };
-  const lack = i => F.find(([f]) => blank(M(i)[f]));
-  $("mx").onclick = () => { const m = lack(S.at); if (m) { msg("e0", `請填寫「${m[1]}」。`); return $("m_" + m[0]).focus(); }
-    if (!S.at) { S.at = 1; return go(0); } if (lack(0)) { S.at = 0; go(0); return msg("e0", "這一篇還沒填完。"); } go(1); };
-
-  const prompt = () => `請逐篇整理此 Notebook 中的每一篇文獻，不要使用表格，每篇一行：
-第一作者（年份）；研究對象；自變數；中介或調節變數；依變數；主要發現；未來研究方向；
-
-規則：
+  const int = k => { const v = String(S[k] == null ? "" : S[k]).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).trim(); return /^[1-9]\d{0,2}$/.test(v) ? +v : null; };
+  const COLS7 = "第一作者（年份）；研究對象；自變數；中介或調節變數；依變數；主要發現；未來研究方向；";
+  const RULES = parts => `規則：
 - 固定 7 欄，以「；」分隔，每行以「；」結尾；欄位內有多項時用「、」分隔，不要在欄位內使用「；」。
+- 每一篇都要單獨一行，不得合併、跳過或重複。
 - 變數名稱寫英文原文並附中文；沒有中介或調節變數的寫「無」。
 - 研究對象寫出誰、在什麼情境或產品類別；主要發現寫出影響的方向。
 - 只根據來源；來源沒有寫的填「未提及」，不得猜測；推論的內容標「（推論）」。
-- 若輸出會被截斷，請在完整的一行後停止，寫「待續，已完成 N 筆」；我輸入「繼續」後接著寫。
-- 不要加開頭、說明或引用編號。全部完成後，最後一行寫「共 N 筆」。`;
-  function draw1() { $("pre").textContent = prompt(); $("paste").value = S.raw || ""; $("upl").textContent = `共 ${kept.length} 篇：${kept.map(x => `${x.au}（${x.yr}）`).join("、")}。`; msg("e1"); msg("e2"); }
-  $("cp").onclick = async () => { const ok = await AR.copy(prompt()); msg("e1", ok ? "已複製，請到 NotebookLM 貼上。" : "無法自動複製，請從下方「查看 Prompt」手動複製。", ok); };
-  $("paste").oninput = () => msg("e2");
-  $("b1").onclick = () => { S.at = 1; go(0); };
+- 不要加開頭、說明或引用編號。
+${parts ? "- 每批最後一行寫「待續，已完成 N 筆」，然後停下來；我輸入「繼續」後，接著整理下一批。" : "- 若輸出會被截斷，請在完整的一行後停止，寫「待續，已完成 N 筆」；我輸入「繼續」後接著寫。"}全部完成後，最後一行寫「共 N 筆」。`;
+  const prompt = () => { const n = int("n"), b = int("b"), p = b < n; return `請整理此 Notebook 中的每一篇文獻，共 ${n} 篇。${p ? `依來源清單的順序，每次只整理 ${b} 篇，` : ""}不要使用表格，每篇一行：
+${COLS7}
+
+${RULES(p)}`; };
+  const fill = () => { const miss = int("n") - S.nlm.length, b = int("b"); return `以下 ${S.nlm.length} 篇文獻已經整理完成：
+${S.nlm.map(r => r.ref).join("、")}
+
+此 Notebook 共有 ${int("n")} 篇文獻。請找出還沒有列出的文獻，${b && b < miss ? `每次只整理 ${b} 篇，` : ""}不要使用表格，每篇一行：
+${COLS7}
+
+${RULES(b && b < miss)}
+- 不要重複已經完成的文獻；全部都有了，只寫「共 0 筆」。`; };
+  const numErr = () => int("n") == null ? ["請先填寫「筆記本裡有幾篇文獻」。", "n"] : int("n") < 2 ? ["比較文獻至少需要 2 篇。", "n"] : int("b") == null ? ["請先填寫「每次整理幾篇」。", "b"] : null;
+  function draw1() {
+    ["n", "b"].forEach(k => { $(k).value = S[k] == null ? "" : S[k]; $(k).oninput = () => { S[k] = $(k).value; S.done = false; save(); msg("e1"); msg("e5"); see(); count(); }; });
+    $("paste").value = S.raw || ""; wrong = ""; ["e1", "e2", "e4b", "e5"].forEach(k => msg(k)); see(); count();
+  }
+  const see = () => { const bad = numErr(); $("pre").textContent = bad ? "填好上面兩格，就會出現完整的 Prompt。" : prompt(); $("how").textContent = !bad && int("b") < int("n") ? `在 NotebookLM 一直輸入「繼續」，大約會有 ${Math.ceil(int("n") / int("b"))} 批回覆。每一批都貼在這裡，接在前一批後面。全部貼完，再按「開始核實」。` : "把整段回覆貼在這裡。"; };
+  $("cp").onclick = async () => { const m = numErr(); if (m) { msg("e1", m[0]); return $(m[1]).focus(); } const ok = await AR.copy(prompt()); msg("e1", ok ? "已複製，請到 NotebookLM 貼上。" : "無法自動複製，請從下方「查看 Prompt」手動複製。", ok); };
+  $("cpF").onclick = async () => { const m = numErr(); if (m) { msg("e4b", m[0]); return $(m[1]).focus(); } const ok = await AR.copy(fill()); msg("e4b", ok ? "已複製，請貼到同一個對話，再把回覆接著貼在上面空格的最後面。" : "無法自動複製，請換一個瀏覽器再試。", ok); };
+
+  const norm = x => String(x || "").toLowerCase().replace(/[\s.,，。、;；:：()（）&]/g, ""), same = r => norm(r.ref);
+  function reset() { S.rows = null; S.full = null; S.out = []; S.chk = [{}, {}]; S.ca = 0; }   // 順序改變時，核實的結果要重來
+  function count() {
+    const L = S.nlm || [], n = int("n"); $("got").hidden = !L.length; if (!L.length) return; const d = n == null ? 0 : n - L.length;
+    $("cnt").textContent = n == null ? `已經讀到 ${L.length} 篇` : `已經讀到 ${L.length}／${n} 篇`; $("cntS").textContent = n == null ? "請填寫筆記本裡有幾篇文獻。" : d > 0 ? `還少 ${d} 篇。NotebookLM 還沒寫完，就輸入「繼續」；已經寫完卻少了，再用補漏 Prompt。` : d < 0 ? "讀到的比填寫的多，請確認篇數，或刪除重複的文獻。" : "全部都讀到了。"; $("fillR").hidden = d <= 0;
+    const by = {}; L.forEach((r, k) => { (by[same(r)] = by[same(r)] || []).push(k); }); S.ok2 = S.ok2 || [];
+    const D = Object.entries(by).filter(([k, v]) => v.length > 1 && !S.ok2.includes(k + v.length)); $("dupBox").hidden = !D.length;
+    $("dup").replaceChildren(...D.flatMap(([k, v]) => [...v.map(x => el("li", {}, el("div", {}, L[x].ref, el("div", { className: "soft" }, L[x].f)), el("div", {}, el("button", { type: "button", className: "plain", onclick: () => { S.del = (S.del || []).concat(id(L[x])); S.nlm.splice(x, 1); reset(); S.done = false; save(); msg("e5"); count(); } }, "刪除")))), el("li", {}, el("span", {}), el("button", { type: "button", className: "plain", onclick: () => { S.ok2.push(k + v.length); save(); count(); } }, "是不同的文獻，都保留"))]));
+    $("refs").replaceChildren(...L.map(r => el("li", {}, r.ref)));
+  }
+  // 空格裡放全部的回覆，每次貼上就重新讀一次。連 Prompt 一起貼上時，先把 Prompt 拿掉
+  const strip = x => x.replace(/\r/g, "").replace(/(?:請整理此 Notebook 中的|以下 \d+ 篇文獻已經整理完成)[\s\S]*?全部完成後，最後一行寫「共 N 筆」。(?:\n- 不要重複已經完成的文獻[^\n]*)?/g, "");
+  const id = x => same(x) + "|" + norm(x.f);
+  let wrong = "";
+  function readAll() {
+    const raw = $("paste").value, r = AR.parseTable(strip(raw)), has = new Set(S.del || []), L = (r.rows || []).filter(x => { const k = id(x); if (has.has(k)) return false; has.add(k); return true; }), was = S.nlm || [];
+    const keep = was.every((x, k) => L[k] && JSON.stringify(x) === JSON.stringify(L[k])); if (!keep) reset(); S.rows = null; S.full = null; S.nlm = L; S.raw = raw; S.done = false; save();
+    wrong = r.isPrompt ? "貼上的內容包含 Prompt。請只貼 NotebookLM 的回覆。" : r.bad.length ? `「${r.bad[0][0]}」這一行有 ${r.bad[0][1]} 欄，應該是 7 欄${r.bad.length > 1 ? `；共有 ${r.bad.length} 行有問題` : ""}。請在空格裡直接修改，或請 NotebookLM 重新整理這一篇。` : !blank(raw) && !L.length ? "讀不到文獻，請確認是否整段複製。" : "";
+    msg("e2", wrong || (/共\s*0\s*筆/.test(raw) && int("n") > L.length ? "NotebookLM 找不到漏掉的文獻。請確認來源清單的篇數，有些檔案可能沒有成功上傳。" : "")); msg("e5"); count();
+  }
+  $("paste").oninput = readAll;
+  let sure = "", armed = 0;
+  $("clr").onclick = () => { if (!armed) { armed = setTimeout(() => { armed = 0; $("clr").textContent = "全部清除，重新貼上"; }, 6000); $("clr").textContent = "確定清除？再按一次"; return; } clearTimeout(armed); armed = 0; $("clr").textContent = "全部清除，重新貼上"; S.nlm = null; S.raw = ""; S.ok2 = []; S.del = []; S.done = false; reset(); save(); draw1(); };
   $("x1").onclick = () => {
-    const raw = $("paste").value; if (blank(raw)) return msg("e2", "請先貼上 NotebookLM 的回覆。");
-    if (S.rows && raw === S.raw) { S.ca = 0; return go(2); }
-    const r = AR.parseTable(raw); if (r.isPrompt) return msg("e2", "這是 Prompt，不是 NotebookLM 的回覆。");
-    if (r.more) return msg("e2", "NotebookLM 還沒整理完。請在對話中輸入「繼續」，把後面的內容接著貼在同一格。");
-    if (r.bad.length) return msg("e2", `「${r.bad[0][0]}」這一行有 ${r.bad[0][1]} 欄，應該是 7 欄。請 NotebookLM 重新整理這一篇，或在上面直接修改。`);
-    if (r.rows.length < 2) return msg("e2", "讀到的文獻不到 2 篇，請確認是否整段複製。");
-    if (r.total && r.total !== r.rows.length) return msg("e2", `NotebookLM 說共 ${r.total} 筆，但只讀到 ${r.rows.length} 筆。請確認是否整段複製。`);
-    S.raw = raw; S.nlm = r.rows; S.rows = null; S.chk = [{}, {}]; S.ca = 0; S.done = false; build(); go(2);
+    if (wrong) { msg("e2", wrong); return $("paste").focus(); } const m = numErr(), L = S.nlm || []; if (L.length && int("n") == null && m) { msg("e5", m[0]); return $("n").focus(); }
+    if (L.length < 2) return msg("e5", L.length ? "比較文獻至少需要 2 篇。" : "請先貼上 NotebookLM 的回覆。");
+    const t = L.length !== int("n") ? `讀到 ${L.length} 篇，和填寫的 ${int("n")} 篇不同。` : ""; if (t && sure !== t) { sure = t; return msg("e5", t + "確定要繼續，請再按一次「開始核實」。"); }
+    S.ca = 0; go(1);
   };
 
-  // 核對：自動配對作者與年份，配對不到時由學生選擇
-  const auto = i => { const p = find(S.pick[i]), a = p.au.toLowerCase().split(/[\s,]+/).filter(w => w.length > 1 || /[\u4e00-\u9fff]/.test(w)); return S.nlm.findIndex(r => r.ref.includes(p.yr) && a.some(w => r.ref.toLowerCase().includes(w))); };
-  function draw2() {
-    const i = S.ca, p = find(S.pick[i]), C = S.chk[i]; if (C.row == null) { const k = auto(i); if (k >= 0) C.row = k; }
-    $("cn").textContent = `第 ${i + 1} 篇／共 2 篇`; $("ct").textContent = label(p); msg("e3");
-    const sel = el("select", { id: "rp", onchange: () => { S.chk[i] = { row: sel.value === "" ? null : +sel.value }; save(); draw2(); } }, el("option", { value: "" }, "請選擇"), ...S.nlm.map((r, k) => el("option", { value: k, selected: C.row === k }, r.ref)));
-    $("rowPick").replaceChildren(el("label", { className: "fld", htmlFor: "rp" }, "NotebookLM 的哪一筆是這篇？"), sel);
-    $("cf").replaceChildren(...(C.row == null ? [] : F.map(([f, t]) => el("div", { className: "pair" }, el("h3", {}, t),
-      el("div", { className: "two" }, el("div", {}, el("b", {}, "我的整理"), M(i)[f]), el("div", {}, el("b", {}, "NotebookLM"), S.nlm[C.row][f])),
-      el("fieldset", { className: "pills" }, el("legend", { className: "sr" }, t + "核對結果"), ...["意思一樣", "我的正確", "NotebookLM 正確"].map((o, j) => el("label", {}, el("input", { type: "radio", name: "c_" + f, checked: C[f] === j, onchange: () => { C[f] = j; S.done = false; save(); msg("e3"); } }), el("span", {}, o))))))));
-    $("cx").textContent = i ? "產生比較表" : "核對下一篇";
+  // 核實：隨機抽 2 篇，打不開 PDF 時可以換一篇
+  function pickOne(i) { const no = [S.chk[0].row, S.chk[1].row].filter(x => x != null), L = S.nlm.map((_, k) => k).filter(k => !no.includes(k)); if (L.length) S.chk[i] = { row: L[Math.floor(Math.random() * L.length)] }; S.done = false; save(); }
+  const isC = s => /[\u4e00-\u9fff]/.test(s), NIL = s => /^(無|未提及|沒有)[。.]?$/.test(String(s).trim());
+  // 搜尋用的關鍵字：變數由儲存格取出，其他欄用論文常見的用語
+  const WORDS = { s: [["樣本", "受訪者", "研究對象", "有效問卷"], ["participants", "respondents", "sample", "data"]], M: [["中介", "調節", "干擾"], ["mediat", "moderat", "interaction"]], X: [["自變數", "研究假設", "假說"], ["independent variable", "hypothes"]], Y: [["依變數", "應變數", "研究假設"], ["dependent variable", "outcome", "hypothes"]], f: [["研究結果", "顯著", "成立", "結論"], ["results", "significant", "supported", "we find"]], n: [["未來研究", "研究限制", "後續研究"], ["future research", "future studies", "limitation"]] };
+  function words(f, r) {
+    const zh = isC(r.ref), base = WORDS[f][zh ? 0 : 1], v = String(r[f] || ""); if (!/^[XMY]$/.test(f) || NIL(v)) return base;
+    const all = v.replace(/（推論）/g, "").split(/[、,，/；;（）()：:]+/).map(x => x.trim()).filter(x => x.length > 1 && x.length < 40), own = all.filter(x => isC(x) === zh); return [...new Set(own.length ? own : base)].slice(0, 5);
   }
-  $("cb").onclick = () => { if (!S.ca) return go(1); S.ca = 0; go(2); };
-  const miss = i => S.chk[i].row == null ? "請先選擇 NotebookLM 的哪一筆是這篇。" : (m => m ? `請核對「${m[1]}」。` : "")(F.find(([f]) => S.chk[i][f] == null));
-  $("cx").onclick = () => { const m = miss(S.ca); if (m) return msg("e3", m); if (S.ca && S.chk[0].row === S.chk[1].row) return msg("e3", "兩篇選到同一筆，請重新選擇。"); if (!S.ca) { S.ca = 1; return go(2); } if (miss(0)) { S.ca = 0; go(2); return msg("e3", miss(0)); } build(); go(3); };
-  // 核對後以正確的一方為準；意思一樣時用 NotebookLM 的寫法（有英文原名）
-  function build() { S.rows = S.nlm.map(r => Object.assign({}, r)); S.chk.forEach((C, i) => { if (C.row == null) return; F.forEach(([f]) => { if (C[f] === 1) S.rows[C.row][f] = M(i)[f].trim(); }); S.rows[C.row].ok = true; }); save(); }
+  const OPT = ["正確", "要修改", "原文找不到"];
+  function draw2() {
+    [0, 1].forEach(k => { if (S.chk[k].row == null || !S.nlm[S.chk[k].row]) { S.chk[k] = {}; pickOne(k); } }); const i = S.ca, C = S.chk[i];
+    $("cn").textContent = `第 ${i + 1} 篇／共 2 篇`; msg("e3");
+    $("rowPick").replaceChildren(el("h3", { style: "margin-top:20px" }, "抽到的文獻"), el("div", { className: "row" }, el("b", {}, S.nlm[C.row].ref), ...(S.nlm.length > 2 ? [el("button", { type: "button", className: "plain", onclick: () => { pickOne(i); draw2(); } }, "換一篇")] : [])), el("p", { className: "soft" }, "打不開全文時，再換一篇。換了之後，這一篇的核實要重新做。"));
+    $("cf").replaceChildren(...F.map(([f, t]) => {
+      const r = S.nlm[C.row], c = C[f] = C[f] || {}, ed = () => { S.done = false; delete c.old; save(); msg("e3"); }, box = el("div", {});
+      const inp = (id, lab, k, ph) => { const a = el("textarea", { className: "short", id, value: c[k] || "", placeholder: ph || "" }); a.oninput = () => { c[k] = a.value; ed(); }; return [el("label", { className: "fld", htmlFor: id }, lab), a]; };
+      const more = () => box.replaceChildren(...(c.d === 1 ? inp("t_" + f, "改成什麼？", "t") : c.d === 2 ? [el("p", { className: "soft" }, "比較表會改寫成「未提及」。")] : []));
+      const q = el("div", {}, ...inp("q_" + f, NIL(r[f]) ? "找到的原文（沒有就空白）" : "找到的原文", "q", "貼上一句話，也可以加上頁碼")); more();
+      return el("div", { className: "pair" }, el("h3", {}, t), el("div", { className: "live", style: "margin-top:0" }, el("p", { className: "soft" }, "AI 整理的內容"), el("p", {}, r[f])),
+        el("p", { className: "soft gap" }, "搜尋："), el("div", { className: "row" }, ...words(f, r).map(w => { const b = el("button", { type: "button", className: "plain", ariaLabel: "複製 " + w, onclick: async () => { b.textContent = await AR.copy(w) ? "已複製" : "無法複製"; setTimeout(() => { b.textContent = w; }, 1200); } }, w); return b; })), q,
+        el("fieldset", { className: "pills" }, el("legend", { className: "fld" }, "AI 整理得對嗎？"), ...OPT.map((o, j) => el("label", {}, el("input", { type: "radio", name: "c_" + f, checked: c.d === j, onchange: () => { c.d = j; ed(); more(); } }), el("span", {}, o)))), box);
+    }));
+    $("cx").textContent = i ? "產生比較表" : "核實下一篇";
+  }
+  $("cb").onclick = () => { if (!S.ca) return go(0); S.ca = 0; go(1); };
+  // 還沒核對完的地方：[說明, 欄位]
+  const miss = i => {
+    const C = S.chk[i]; if (C.row == null) return ["還沒有抽出文獻。", ""];
+    for (const [f, t] of F) { const c = C[f] || {}; if (c.d == null) return [`請核實「${t}」。`, "q_" + f]; if (c.old) continue;
+      if (c.d !== 2 && blank(c.q) && !(c.d === 0 && NIL(S.nlm[C.row][f]))) return [`「${t}」：請貼上找到的原文；找不到就選「原文找不到」。`, "q_" + f]; if (c.d === 1 && blank(c.t)) return [`「${t}」：請填寫要改成什麼。`, "t_" + f]; }
+    return null;
+  };
+  const stop = m => { if (!m) return false; msg("e3", m[0]); const x = m[1] && $(m[1]); if (x) x.focus(); return true; };
+  $("cx").onclick = () => { if (stop(miss(S.ca))) return; if (!S.ca) { S.ca = 1; return go(1); } if (miss(0)) { S.ca = 0; go(1); return stop(miss(0)); } build(); go(2); };
+  // 核對後以原文為準
+  const fixed = (c, f) => c[f] && (c[f].d === 1 && !blank(c[f].t) || c[f].d === 2);
+  function build() { S.full = S.nlm.map(r => Object.assign({}, r)); S.chk.forEach((C, i) => { if (C.row == null) return; F.forEach(([f]) => { if (fixed(C, f)) S.full[C.row][f] = C[f].d === 2 ? "未提及" : C[f].t.trim(); }); if (!miss(i)) S.full[C.row].ok = true; }); pickRows(); save(); }
+  // rows 是列入比較的文獻，後面各步只用 rows；full 是全部，out 記錄不列入的順序
+  function pickRows() { S.out = S.out || []; S.rows = S.full.filter((_, k) => !S.out.includes(k)); }
+  function setOut(k, on) { S.out = S.out.filter(x => x !== k).concat(on ? k : []); pickRows(); S.done = false; save(); draw3(); }
   function draw3() {
-    const fix = S.chk.reduce((n, C) => n + F.filter(([f]) => C[f] === 1).length, 0), rest = S.rows.length - 2;
-    $("vnote").textContent = `已核對 2 篇${fix ? `，其中 ${fix} 處改用你的整理` : ""}。${rest > 0 ? `其他 ${rest} 篇是 NotebookLM 整理的，引用之前要回原文確認。` : ""}`;
-    $("tb").innerHTML = AR.cmpTable(all); msg("e4");
+    if (!S.full) { S.full = S.rows; S.out = []; }   // 舊進度
+    const fix = S.chk.reduce((n, C) => n + F.filter(([f]) => fixed(C, f)).length, 0), rest = S.rows.filter(r => !r.ok).length;
+    $("vnote").textContent = `已對照原文核實 2 篇${fix ? `，其中 ${fix} 處依原文修改` : ""}。${rest > 0 ? `其他 ${rest} 篇是 NotebookLM 整理的，引用之前要回原文確認。` : ""}`;
+    $("tb").innerHTML = AR.cmpTable(all); msg("e4"); const ids = S.full.map((_, k) => k).filter(k => !S.out.includes(k));
+    $("tb").querySelectorAll("tbody tr").forEach((tr, j) => tr.cells[0].append(el("br"), el("button", { type: "button", className: "plain", ariaLabel: "不列入 " + S.rows[j].ref, onclick: () => { if (ids.length <= 2) return msg("e4", "比較文獻至少需要 2 篇，不能再拿掉。"); setOut(ids[j], true); } }, "不列入")));
+    $("outBox").hidden = !S.out.length; $("outL").replaceChildren(...S.out.map(k => el("li", {}, el("div", {}, S.full[k].ref, el("div", { className: "soft" }, S.full[k].f)), el("div", {}, el("button", { type: "button", className: "plain", onclick: () => setOut(k, false) }, "加回來")))));
   }
   $("cpT").onclick = async () => { const T = AR.COLS.map(c => c[1]).join("\t") + "\n" + S.rows.map(r => AR.COLS.map(([k]) => r[k]).join("\t")).join("\n");
     let ok = true; try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([AR.cmpTable(all).replace("<table>", '<table border="1" style="border-collapse:collapse">')], { type: "text/html" }), "text/plain": new Blob([T], { type: "text/plain" }) })]); } catch (e) { ok = await AR.copy(T); }
     msg("e4", ok ? "已複製，可以貼到 Word。" : "無法自動複製，請手動選取表格。", ok); };
-  $("b3").onclick = () => { S.ca = 1; go(2); };
+  $("b3").onclick = () => { S.ca = 1; go(1); };
   $("done").onclick = () => { S.done = true; save(); location.href = "../conclusion/"; };
-  if (S.stage > 1 && !S.nlm) S.stage = 1; if (S.stage === 3 && (miss(0) || miss(1))) S.stage = 2;
+  if (S.stage > 0 && (S.nlm || []).length < 2) S.stage = 0; if (S.stage === 2 && (miss(0) || miss(1))) S.stage = 1;
   go(S.stage, true);
 })();

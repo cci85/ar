@@ -16,7 +16,7 @@ const Record = (() => {
     kv("暫定的研究問題", r.rq); kv("研究問題（英文）", r.rqEn); kv("研究情境", r.ctx); kv("值得做的理由", r.why); if (!c.done) await fig(S.frame, "暫定的研究架構圖"); }
     if (k.res) { h(no() + "關鍵字"); kv("英文關鍵字", k.res.en); kv("中文關鍵字", k.res.zh); kv("Google Scholar 檢索字串", k.res.gs); kv("加上自變數的檢索字串", k.res.gsx); kv("中文資料庫", k.res.db); if ((l.kws || []).length) kv("搜尋時發現的關鍵字", l.kws.join("；")); }
     if ((l.items || []).length) { h(no() + "文獻的挑選"); tab("文獻清單", ["文獻", "篇名", "決定", "理由"], l.items.slice().sort((a, b) => a.keep - b.keep || a.au.localeCompare(b.au)).map(x => [`${x.au}（${x.yr}）`, x.ti, ["留下", "待確認", "不要"][x.keep], x.wy])); }
-    if (m.done && m.rows) { h(no() + "文獻比較表"); p(`共 ${m.rows.length} 篇，其中 ${m.rows.filter(x => x.ok).length} 篇由我先自行整理，再與 NotebookLM 的結果核對：${m.rows.filter(x => x.ok).map(x => x.ref).join("、")}。`); tab("文獻比較表", AR.COLS.map(x => x[1]), m.rows.map(x => AR.COLS.map(([f]) => x[f]))); }
+    if (m.done && m.rows) { h(no() + "文獻比較表"); p(`共 ${m.rows.length} 篇，其中 ${m.rows.filter(x => x.ok).length} 篇由我對照原文，核對 NotebookLM 的整理：${m.rows.filter(x => x.ok).map(x => x.ref).join("、")}。`); tab("文獻比較表", AR.COLS.map(x => x[1]), m.rows.map(x => AR.COLS.map(([f]) => x[f]))); }
     if (c.mine && c.res) { const a = c.mine, z = ["已經被充分回答", "還沒有被充分回答"]; h(no() + "文獻結論"); tab("我的判斷與 NotebookLM 的查證", ["項目", "我的判斷", "NotebookLM"], [["共識", a.agree, c.res.known], ["矛盾與不足", `${a.conf} ${a.gap}`, c.res.open], ["是否已被回答", `${z[a.ans]}。${a.why}`, `${z[c.res.ans]}。${c.res.why}`]]); kv("對照之後的改變", c.reflect); }
     const y = d.hyp || {};
     if (y.done && y.fin && y.res) {
