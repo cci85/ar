@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>討論寫作｜學術研究工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css?v=202612290200">
+</head>
+<body>
+<nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
+<main class="narrow">
+  <h1>討論寫作</h1>
+  <p class="lede">說明結果有什麼意義，組成討論的初稿。配合講義主題 22。</p>
+  <ol class="stages" id="stages"><li>1 發現與解釋</li><li>2 理論意涵</li><li>3 管理意涵</li><li>4 限制與範圍</li><li>5 初稿與檢查</li></ol>
+
+  <section class="card" data-stage="0">
+    <h2 tabindex="-1">結果是什麼意思？</h2>
+    <p class="soft" id="auto" hidden>已經帶入您在「緒論寫作」和「結果寫作」填寫的內容，可以修改。</p>
+    <label class="fld" for="aim" style="margin-top:0">研究目的</label><textarea class="short" id="aim" placeholder="例如：網紅的真實性是否影響購買意願"></textarea>
+    <p class="soft gap">不要重抄結果章的統計數字。沒有直接檢驗的原因，要寫「可能」，初稿會自動加上。</p>
+    <div id="H"></div>
+    <div class="row gap"><button type="button" id="addH">再加一個假說或發現</button></div>
+    <h3 style="margin-top:24px">補充分析</h3>
+    <p class="soft">補充分析是看到資料之後才增加的，不是事先提出的假說。</p>
+    <label class="chk"><input type="checkbox" id="noMore"> 沒有做補充分析</label>
+    <div id="moreBox"><label class="fld" for="more">補充分析發現了什麼？</label><textarea class="short" id="more" placeholder="例如：看貼文前的好感度愈高，自我揭露的效果愈大"></textarea></div>
+    <p class="err" id="e0" aria-live="polite"></p>
+    <div class="row between"><span></span><button type="button" class="main" id="x0">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="1" hidden>
+    <h2 tabindex="-1">對理論多知道了什麼？</h2>
+    <p class="soft">一項貢獻寫四句話，重點是最後一句。先選最符合結果的一項，把它說清楚。</p>
+    <div id="C"></div>
+    <div class="row gap"><button type="button" id="addC">再加一項貢獻</button></div>
+    <p class="err" id="e1" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b1">上一步</button><button type="button" class="main" id="x1">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="2" hidden>
+    <h2 tabindex="-1">誰可以怎麼做？</h2>
+    <p class="soft">每一項建議都要對應到一個結果，不能超過研究檢驗的內容。</p>
+    <div id="M"></div>
+    <div class="row gap"><button type="button" id="addM">再加一項建議</button></div>
+    <p class="err" id="e2" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b2">上一步</button><button type="button" class="main" id="x2">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="3" hidden>
+    <h2 tabindex="-1">結論可以說到哪裡？</h2>
+    <h3>研究限制</h3>
+    <p class="soft">問自己：如果這個問題真的發生，結論會不會改變？會改變的，才是重要的限制。</p>
+    <div id="L"></div>
+    <div class="row gap"><button type="button" id="addL">再加一項限制</button></div>
+    <h3 style="margin-top:24px">結論可以推論到誰（COG 聲明）</h3>
+    <p class="soft" id="who" hidden></p>
+    <label class="fld" for="to">預期可以推論到誰？</label><textarea class="short" id="to" placeholder="例如：台灣經常看美妝網紅貼文的年輕成人"></textarea>
+    <label class="fld" for="toWhy">理由是什麼？</label><textarea class="short" id="toWhy" placeholder="例如：受測者大多屬於這個族群，實驗也使用他們熟悉的圖文貼文"></textarea>
+    <label class="fld" for="not">哪些對象或情況還沒有證據？</label><textarea class="short" id="not" placeholder="例如：年長者、短影片，以及一段時間之後的反應"></textarea>
+    <h3 style="margin-top:24px">未來研究方向</h3>
+    <label class="fld" for="next">由結果或限制，可以再研究什麼？</label><textarea class="short" id="next" placeholder="例如：事先提出假說，操弄消費者對網紅的好感度，再檢驗自我揭露的效果是否不同"></textarea>
+    <p class="soft">說清楚要改變什麼、檢驗什麼，不要另外找一個新題目。</p>
+    <p class="err" id="e3" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b3">上一步</button><button type="button" class="main" id="x3">下一步</button></div>
+  </section>
+
+  <section class="card" data-stage="4" hidden>
+    <h2 tabindex="-1">修改初稿，再檢查一次</h2>
+    <div class="live" style="margin:0 0 14px"><p class="soft">緒論提出的研究目的</p><p id="aimNow"></p></div>
+    <h3><label for="para">討論初稿</label></h3>
+    <p>這是依照前面內容組成的初稿，請用自己的話修改，讓段落像一個完整的故事。</p>
+    <p class="note" id="stale" hidden>前面的內容改過，但是初稿保留了您修改的文字。要換成新的內容，請按「重新組成」。</p>
+    <textarea id="para" style="min-height:420px"></textarea>
+    <div class="row gap"><button type="button" id="cp">複製初稿</button><button type="button" id="re">重新組成</button></div>
+    <p class="err" id="e5" aria-live="polite"></p>
+
+    <h3 style="margin-top:24px">寫法總結</h3>
+    <p class="soft">對照自己的初稿。只列出和您的研究有關的項目。</p>
+    <div id="sum"></div>
+    <p class="soft gap" id="src"></p>
+
+    <h3 style="margin-top:24px">自我檢查</h3>
+    <p class="soft">逐項確認，全部勾選才算完成。</p>
+    <div id="checks"></div>
+    <details id="aiBox"></details>
+    <p class="err" id="e4" aria-live="polite"></p>
+    <div class="row between"><button type="button" id="b4">上一步</button><span class="row"><button type="button" id="dl">下載 Word 研究紀錄</button><button type="button" class="main" id="done">完成</button></span></div>
+  </section>
+</main>
+<script src="../core.js?v=202612231200"></script>
+<script src="../frame.js?v=202612231200"></script>
+<script src="../docx-report.js?v=202612231200"></script>
+<script src="../record.js?v=202701020030"></script>
+<script src="../check.js?v=202612290200"></script>
+<script src="../result/stat.js?v=202612300200"></script>
+<script src="./discussion.js?v=202701020030"></script>
+<script src="../folder.js?v=202701020030"></script>
+<script src="../newver.js"></script>
+</body>
+</html>

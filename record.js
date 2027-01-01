@@ -11,7 +11,7 @@ const Record = (() => {
     B.push({ t: "h0", x: "研究紀錄" }); p("姓名：　　　　　　　　學號：");
     if (c.done) { h("（一）確認後的研究問題"); p(c.rq); kv("決定", ["維持原本的問題", "修改原本的問題", "改做新的問題"][c.dec]); kv("根據的文獻", c.based); await fig(c.frame, "研究架構圖"); }
     let nh = c.done ? 1 : 0; const no = () => `（${["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八"][nh++]}）`;
-    if (d.topic || !(d.sampling || d.intro || d.method || d.exp || d.survey || d.plan || d.result || d.cite)) { h(no() + "選題"); kv("感興趣的主題", S.topic);
+    if (d.topic || !(d.sampling || d.intro || d.method || d.exp || d.survey || d.plan || d.result || d.disc || d.cite)) { h(no() + "選題"); kv("感興趣的主題", S.topic);
     if (S.qs && S.ans) tab("選題的作答與理由", ["題目", "我的選擇", "理由"], S.qs.map((q, i) => { const a = S.ans[i] || {}; return [q.q, a.p === 4 ? "我不確定" : a.p === 5 ? a.own : a.p == null ? "" : `${L[a.p]} ${q.opts[a.p].t}`, a.why]; }));
     kv("暫定的研究問題", r.rq); kv("研究問題（英文）", r.rqEn); kv("研究情境", r.ctx); kv("值得做的理由", r.why); if (!c.done) await fig(S.frame, "暫定的研究架構圖"); }
     if (k.res) { h(no() + "關鍵字"); kv("英文關鍵字", k.res.en); kv("中文關鍵字", k.res.zh); kv("Google Scholar 檢索字串", k.res.gs); kv("加上自變數的檢索字串", k.res.gsx); kv("中文資料庫", k.res.db); if ((l.kws || []).length) kv("搜尋時發現的關鍵字", l.kws.join("；")); }
@@ -61,6 +61,11 @@ const Record = (() => {
     if (t(z.para) || (z.rows || []).length) {
       h(no() + "研究結果初稿"); p(z.para); if ((z.rows || []).length) tab("統計數字的核對", ["假說", "發現", "統計結果", "核對"], z.rows);
       if ((z.caps || []).length) tab("表與圖的標題和註解", ["標題", "註解"], z.caps); if (t(z.para)) ai(z, "AI 對研究結果的檢查與我的決定");
+    }
+    const o = d.disc || {};   // 討論寫作
+    if (t(o.para) || (o.H || []).some(x => t(x.why))) {
+      h(no() + "討論初稿"); if (t(o.para)) { p(o.para); ai(o, "AI 對討論的檢查與我的決定"); }
+      else { kv("研究目的", o.aim); o.H.forEach(x => { kv("發現", x.find); kv("可能的原因", x.why); }); if (!o.noMore) kv("補充分析", o.more); }
     }
     const q = (d.cite || {}).res;   // 引用核對
     if (q) {

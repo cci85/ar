@@ -33,6 +33,7 @@
   <h2 class="phase">論文寫作</h2>
   <a class="tool" href="./intro/"><strong>緒論寫作</strong><span>從研究目的往回推，組成四段緒論初稿。</span><em id="stInt">未開始</em></a>
   <a class="tool" href="./result/"><strong>結果寫作</strong><span>核對統計數字，組成結果段落，再檢查表和圖。</span><em id="stRes">未開始</em></a>
+  <a class="tool" href="./discussion/"><strong>討論寫作</strong><span>解釋結果，寫出理論與管理意涵、限制和推論範圍，組成「討論」初稿。</span><em id="stDis">未開始</em></a>
   <section class="extra">
     <h2>隨時可用</h2>
     <a class="tool" href="./diagram/"><strong>研究架構圖</strong><span>填入變數名稱，自動畫好，可複製或下載圖片。</span></a>
@@ -54,7 +55,7 @@
 <script src="./core.js?v=202612231200"></script>
 <script src="./frame.js?v=202612231200"></script>
 <script src="./docx-report.js?v=202612231200"></script>
-<script src="./record.js?v=202612301600"></script>
+<script src="./record.js?v=202701020030"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
@@ -74,6 +75,7 @@ function show() {
   $("stAna").textContent = d.plan ? (d.plan.done ? "已完成" : "進行中") : NO;
   $("stInt").textContent = d.intro ? (d.intro.done ? "已完成" : "進行中") : NO;
   $("stRes").textContent = d.result ? (d.result.done ? "已完成" : "進行中") : NO;
+  $("stDis").textContent = d.disc ? (d.disc.done ? "已完成" : "進行中") : NO;
   $("stCit").textContent = d.cite ? (d.cite.done ? "已完成" : "進行中") : NO;
   s.forEach((x, i) => { $("st" + (i + 1)).textContent = x; });
   const last = s.map(x => x !== NO).lastIndexOf(true); $("resume").hidden = last < 0; if (last < 0) return;
@@ -81,7 +83,7 @@ function show() {
   $("resumeGo").href = ["./topic/", "./keywords/", "./literature/", "./compare/", "./conclusion/", "./hypothesis/"][at];
   $("resumeText").textContent = c.done ? "確認後的研究問題：" + c.rq : t.done && t.result ? "暫定的研究問題：" + t.result.rq : `第${at + 1}步 ${["選題", "關鍵字", "文獻與 Zotero", "文獻比較表", "文獻結論", "假說推導"][at]}：${s[at]}`;
 }
-$("rec").onclick = async () => { const d = AR.load(); if (!(d.topic || {}).done && !["method", "exp", "survey", "sampling", "plan", "intro", "result", "cite"].some(k => (d[k] || {}).done || (d[k] || {}).ready)) return say("完成第1步，或「研究設計」「資料分析」「論文寫作」的任一頁，或「引用核對」之後，才有研究紀錄可以下載。"); try { await Record.download(); say("已下載 Word 研究紀錄。", true); } catch (e) { say("無法產生 Word 檔，請換一個瀏覽器再試。"); } };
+$("rec").onclick = async () => { const d = AR.load(); if (!(d.topic || {}).done && !["method", "exp", "survey", "sampling", "plan", "intro", "result", "disc", "cite"].some(k => (d[k] || {}).done || (d[k] || {}).ready)) return say("完成第1步，或「研究設計」「資料分析」「論文寫作」的任一頁，或「引用核對」之後，才有研究紀錄可以下載。"); try { await Record.download(); say("已下載 Word 研究紀錄。", true); } catch (e) { say("無法產生 Word 檔，請換一個瀏覽器再試。"); } };
 $("dl").onclick = () => { if (!Object.keys(AR.load()).length) return say("目前還沒有進度可以下載。"); AR.download(); say("已下載進度檔。", true); };
 $("up").onclick = () => $("file").click();
 $("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const ok = await AR.read(f); if (ok) await Folder.replace(); show(); say(ok ? "已讀取進度。" : "這不是學術研究工具箱的進度檔。", ok); };
@@ -92,7 +94,7 @@ $("clr").onclick = async () => {
 };
 show(); window.addEventListener("pageshow", show);
 </script>
-<script src="./folder.js?v=202701011630"></script>
+<script src="./folder.js?v=202701020030"></script>
 <script src="./newver.js"></script>
 </body>
 </html>
