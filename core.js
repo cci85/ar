@@ -76,19 +76,20 @@ const AR = (() => {
     p.append("開啟：");
     [["ChatGPT", "https://chatgpt.com/"], ["Gemini", "https://gemini.google.com/app"], ["Claude", "https://claude.ai/new"]].forEach(([n, u], i) => { const a = Object.assign(document.createElement("a"), { href: u, target: "_blank", rel: "noopener", textContent: n }); if (i) p.append("、"); p.append(a); });
   }
-  // 第4步比較表：每篇一行、以「；」分成 7 欄
-  const COLS = [["ref", "文獻"], ["s", "研究對象"], ["X", "自變數"], ["M", "中介或調節變數"], ["Y", "依變數"], ["f", "主要發現"], ["n", "未來研究方向"]];
+  // 第4步比較表：每篇一行、以「；」分成 8 欄；舊格式沒有篇名，是 7 欄，也讀得到
+  const COLS = [["ref", "文獻"], ["ti", "篇名"], ["s", "研究對象"], ["X", "自變數"], ["M", "中介或調節變數"], ["Y", "依變數"], ["f", "主要發現"], ["n", "未來研究方向"]];
   const nocite = t => clean(t).replace(/\s*\[\d+(?:\s*[,，、\-–]\s*\d+)*\]/g, "");
   function parseTable(raw) {
-    const txt = nocite(raw); if (/固定 7 欄/.test(txt)) return { isPrompt: true };
+    const txt = nocite(raw); if (/固定 [78] 欄/.test(txt)) return { isPrompt: true };
     const sep = /；/.test(txt) ? "；" : ";", rows = [], bad = [], n = COLS.length;
-    const add = c => { const r = {}; COLS.forEach(([k], i) => { r[k] = c[i]; }); rows.push(r); };
+    const add = c => { const r = {}; (c.length === n ? COLS : COLS.filter(x => x[0] !== "ti")).forEach(([k], i) => { r[k] = c[i]; }); rows.push(r); };
     const cells = l => { const c = l.replace(/^\s*(?:[-*•]|\d+[.、])\s*/, "").split(sep).map(x => x.trim()); while (c.length && !c[c.length - 1]) c.pop(); return c; };
     const lines = txt.split("\n").filter(l => l.split(sep).length > 3 && !/^\s*第一作者/.test(l));
     if (lines.length === 1 && cells(lines[0]).length > n) {
       const c = cells(lines[0]).map(x => x.replace(/^[-*•]\s*/, "")).filter(x => !/^(共|待續)/.test(x));
-      if (c.length % n === 0) for (let i = 0; i < c.length; i += n) add(c.slice(i, i + n)); else bad.push([c[0], c.length]);
-    } else lines.forEach(l => { const c = cells(l); c.length === n ? add(c) : bad.push([c[0], c.length]); });
+      const w = [n, n - 1].find(w => c.length % w === 0 && c.every((x, i) => i % w || /\d{4}|n\.d|無日期/.test(x))); if (w) for (let i = 0; i < c.length; i += w) add(c.slice(i, i + w)); else bad.push([c[0], c.length]);
+    } else { const A = lines.map(cells), full = i => !A[i] || A[i].length === n;   // 前後都是 8 欄，只有這一行 7 欄，就是漏了一欄
+      A.forEach((c, i) => { c.length === n || c.length === n - 1 && (A.length === 1 || !(full(i - 1) && full(i + 1))) ? add(c) : bad.push([c[0], c.length]); }); }
     const tot = [...txt.matchAll(/共\s*(\d+)\s*筆/g)].pop();
     return { rows, bad, total: tot ? +tot[1] : 0, more: !tot && /待續/.test(txt) };
   }
@@ -116,6 +117,7 @@ const AR = (() => {
   // 表格：儲存格一律跳脫
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const tableHtml = (H, R) => `<table><thead><tr>${H.map(h => `<th style="font-weight:bold">${esc(h)}</th>`).join("")}</tr></thead><tbody>${R.map(r => `<tr>${r.map(c => `<td class="l">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-  const cmpTable = d => tableHtml(COLS.map(c => c[1]), ((d.cmp || {}).rows || []).map(r => COLS.map(([k]) => r[k])));
-  return { COLS, parseTable, parseConc, parseHyp, tableHtml, cmpTable, parseKw, aiLinks, load, save, clear, download, read, copy, parseQuiz, parseResult };
+  const colsOf = R => COLS.filter(([k]) => k !== "ti" || R.some(r => r.ti));   // 舊資料沒有篇名，就不列這一欄
+  const cmpTable = d => { const R = (d.cmp || {}).rows || [], H = colsOf(R); return tableHtml(H.map(c => c[1]), R.map(r => H.map(([k]) => r[k]))); };
+  return { COLS, colsOf, parseTable, parseConc, parseHyp, tableHtml, cmpTable, parseKw, aiLinks, load, save, clear, download, read, copy, parseQuiz, parseResult };
 })();

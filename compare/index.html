@@ -31,13 +31,21 @@
     <p class="err" id="e1" aria-live="polite"></p>
     <h3><label for="paste">④ 把回覆全部貼在這裡</label></h3>
     <p class="soft" id="how"></p>
-    <textarea id="paste" placeholder="第一作者（年份）；研究對象；自變數；…"></textarea>
+    <textarea id="paste" placeholder="第一作者（年份）；篇名；研究對象；…"></textarea>
     <p class="err" id="e2" aria-live="polite"></p>
     <div id="got" hidden>
       <div class="live"><p><b id="cnt"></b></p><p class="soft" id="cntS"></p></div>
       <div class="row gap" id="fillR"><button type="button" id="cpF">複製補漏 Prompt</button></div>
       <p class="err" id="e4b" aria-live="polite"></p>
       <div id="dupBox" hidden><p class="note">下面的文獻，作者和年份相同。請確認是不是同一篇，重複的請刪除。</p><ul class="review" id="dup"></ul></div>
+      <div id="tiBox" hidden>
+        <h3>補上篇名</h3>
+        <p class="soft" id="tiN"></p>
+        <button type="button" id="cpT2">複製補篇名 Prompt</button>
+        <label class="fld" for="tiPaste">把篇名的回覆貼在這裡</label><textarea class="short" id="tiPaste" placeholder="1；篇名；"></textarea>
+        <p class="err" id="eT" aria-live="polite"></p>
+      </div>
+      <p class="err" id="eT2" aria-live="polite"></p>
       <details><summary>查看已經讀到的文獻</summary><ol class="do gap" id="refs"></ol><div class="row"><button type="button" id="clr">全部清除，重新貼上</button></div></details>
     </div>
     <p class="err" id="e5" aria-live="polite"></p>
@@ -46,18 +54,19 @@
   </section>
 
   <section class="card" data-stage="1" hidden>
-    <p class="count" id="cn"></p>
-    <h2 tabindex="-1">隨機抽 2 篇，核實 AI 整理得對不對</h2>
-    <ol class="do">
-      <li>打開這篇文獻的 PDF，按 Ctrl + F（Mac 按 Command + F）。</li>
-      <li>按下面的關鍵字就會複製，貼到 PDF 的搜尋欄。</li>
-      <li>找到對應的句子，貼回來，再決定 AI 整理得對不對。</li>
-    </ol>
-    <p class="soft">找不到時，換另一個關鍵字。完全不能搜尋的 PDF 可能是掃描檔，請直接翻閱。</p>
+    <h2 tabindex="-1">隨機抽 2 篇，用原文核實</h2>
+    <p class="soft">每篇核實研究對象、依變數和主要發現，每項一句原文。打不開全文時，可以換一篇。</p>
     <div id="rowPick"></div>
-    <div id="cf"></div>
+    <h3>① 複製 Prompt，請 NotebookLM 抄出原文</h3>
+    <button type="button" class="main" id="cpV">複製 Prompt</button>
+    <p class="err" id="eV" aria-live="polite"></p>
+    <h3><label for="ver">② 把回覆貼回來</label></h3>
+    <textarea class="short" id="ver" placeholder="1；研究對象；原文句子；頁碼；"></textarea>
+    <p class="err" id="eV2" aria-live="polite"></p>
+    <div id="cf" hidden></div>
     <p class="err" id="e3" aria-live="polite"></p>
-    <div class="row between"><button type="button" id="cb">上一步</button><button type="button" class="main" id="cx"></button></div>
+    <div class="row between"><button type="button" id="cb">上一步</button><button type="button" class="main" id="cx">產生比較表</button></div>
+    <details><summary>查看 Prompt</summary><pre id="preV"></pre></details>
   </section>
 
   <section class="card" data-stage="2" hidden>
@@ -73,9 +82,9 @@
   </section>
   </div>
 </main>
-<script src="../core.js?v=202612231200"></script>
-<script src="./compare.js?v=202701020220"></script>
-<script src="../folder.js?v=202701020100"></script>
+<script src="../core.js?v=202701020330"></script>
+<script src="./compare.js?v=202701020330"></script>
+<script src="../folder.js?v=202701020330"></script>
 <script src="../newver.js"></script>
 </body>
 </html>
