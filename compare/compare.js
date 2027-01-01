@@ -58,12 +58,16 @@ ${RULES(b && b < miss)}
     if (/^待續/.test(m[1])) return [false, lost + "NotebookLM 還沒寫完，請輸入「繼續」，再把回覆貼在最後面。"];
     return [true, lost + (k ? `NotebookLM 已經寫完，但是篇數不夠。${lost ? "找不到的話，" : ""}請用補漏 Prompt。` : "NotebookLM 說沒有漏掉的文獻。請核對來源清單的篇數，有些檔案可能沒有成功上傳。")];
   }
+  // 兩筆的內容有多像（0 到 1）：比較研究對象、自變數、依變數與主要發現裡相鄰兩字的重疊。標準是工具自己定的
+  const pairs = r => { const x = norm([r.s, r.X, r.Y, r.f].join("")), o = new Set(); for (let i = 0; i < x.length - 1; i++) o.add(x.slice(i, i + 2)); return o; };
+  const alike = (a, b) => { const p = pairs(a), q = pairs(b); let n = 0; p.forEach(x => { if (q.has(x)) n++; }); return n / (Math.min(p.size, q.size) || 1); };
   function count() {
     const L = S.nlm || [], n = int("n"); $("got").hidden = !L.length; if (!L.length) return; const d = n == null ? 0 : n - L.length, E = ending(L.length);
     $("cnt").textContent = n == null ? `已經讀到 ${L.length} 篇` : `已經讀到 ${L.length}／${n} 篇`; $("cntS").textContent = n == null ? "請填寫筆記本裡有幾篇文獻。" : d > 0 ? `還少 ${d} 篇。${E[1]}` : d < 0 ? "讀到的比填寫的多，請確認篇數，或刪除重複的文獻。" : "全部都讀到了。"; $("fillR").hidden = d <= 0 || !E[0];
     const by = {}; L.forEach((r, k) => { (by[same(r)] = by[same(r)] || []).push(k); }); S.ok2 = S.ok2 || [];
-    const D = Object.entries(by).filter(([k, v]) => v.length > 1 && !S.ok2.includes(k + v.length)); $("dupBox").hidden = !D.length;
-    $("dup").replaceChildren(...D.flatMap(([k, v]) => [...v.map(x => el("li", {}, el("div", {}, L[x].ref, el("div", { className: "soft" }, L[x].f)), el("div", {}, el("button", { type: "button", className: "plain", onclick: () => { S.del = (S.del || []).concat(id(L[x])); S.nlm.splice(x, 1); reset(); S.done = false; save(); msg("e5"); count(); } }, "刪除")))), el("li", {}, el("span", {}), el("button", { type: "button", className: "plain", onclick: () => { S.ok2.push(k + v.length); save(); count(); } }, "是不同的文獻，都保留"))]));
+    const many = n != null && L.length > n;   // 讀到的比填寫的多，才把同名的全部列出來；否則只列內容很像的
+    const D = Object.entries(by).filter(([k, v]) => v.length > 1 && !S.ok2.includes(k + v.length)).map(([k, v]) => [k, v, many ? v : v.filter(x => v.some(y => y !== x && alike(L[x], L[y]) >= .4))]).filter(d => d[2].length > 1); $("dupBox").hidden = !D.length;
+    $("dup").replaceChildren(...D.flatMap(([k, v, show]) => [...show.map(x => el("li", {}, el("div", {}, L[x].ref, el("div", { className: "soft" }, L[x].f)), el("div", {}, el("button", { type: "button", className: "plain", onclick: () => { S.del = (S.del || []).concat(id(L[x])); S.nlm.splice(x, 1); reset(); S.done = false; save(); msg("e5"); count(); } }, "刪除")))), el("li", {}, el("span", {}), el("button", { type: "button", className: "plain", onclick: () => { S.ok2.push(k + v.length); save(); count(); } }, "是不同的文獻，都保留"))]));
     $("refs").replaceChildren(...L.map(r => el("li", {}, r.ref)));
   }
   // 空格裡放全部的回覆，每次貼上就重新讀一次。連 Prompt 一起貼上時，先把 Prompt 拿掉
