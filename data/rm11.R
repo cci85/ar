@@ -52,25 +52,33 @@ run <- function() {
     tab(data.frame(mean = r$emmean, se = r$SE, lower = r$lower.CL, upper = r$upper.CL, row.names = as.character(r[[1]])))
   }
 
-  say("變異數同質性檢定")
+  say("Welch's t 檢定：看這個結果")
+  one <- function(v) { n <- length(v); se <- sd(v) / sqrt(n); q <- qt(.975, n - 1) * se; c(n = n, mean = mean(v), se = se, sd = sd(v), lower = mean(v) - q, upper = mean(v) + q) }
+  tab(rbind(t(sapply(split(d$pi, d$fdisc), one)), "合併" = one(d$pi)))
+  # 列出 t 檢定的結果；Welch 的自由度常有小數，所以列到小數第 2 位
+  tt <- function(r, k) {
+    cat("平均數差異（無揭露 - 有揭露）= ", n4(-diff(r$estimate)), "  標準誤 = ", n4(r$stderr), "  95% CI [", n4(r$conf.int[1]), ", ", n4(r$conf.int[2]), "]\n", sep = "")
+    cat("t(", sprintf(k, r$parameter), ") = ", n4(r$statistic), "  雙尾 ", pe(r$p.value), "\n", sep = "")
+    cat("單尾：無揭露 < 有揭露，", pe(pt(r$statistic, r$parameter)), "；無揭露 > 有揭露，", pe(pt(r$statistic, r$parameter, lower.tail = FALSE)), "\n", sep = "")
+  }
+  tt(t.test(pi ~ fdisc, data = d), "%.2f")
+
+  say("Cohen's d")
+  # 用合併標準差計算，所以由一般 t 檢定的 t 值換算
+  r <- t.test(pi ~ fdisc, data = d, var.equal = TRUE)
+  n <- table(d$disc); k <- sqrt(1 / n[[1]] + 1 / n[[2]]); tv <- unname(r$statistic); v <- unname(r$parameter)
+  nc <- function(p) uniroot(function(l) pt(tv, v, ncp = l) - p, c(tv - 10, tv + 10))$root
+  cat("d = ", n4(tv * k), "  95% CI [", n4(nc(.975) * k), ", ", n4(nc(.025) * k), "]\n", sep = "")
+
+  say("一般的獨立樣本 t 檢定：變異數相同時才適用，只供對照")
+  tt(r, "%.0f")
+
+  say("Levene 檢定：只供參考，不用來選擇 t 檢定（看 W0）")
   lev <- function(n, f) { z <- abs(d$pi - ave(d$pi, d$disc, FUN = f)); a <- anova(lm(z ~ factor(d$disc))); cat(n, " = ", n4(a$F[1]), "  df(", a$Df[1], ", ", a$Df[2], ")  ", pe(a[["Pr(>F)"]][1]), "\n", sep = "") }
   lev("W0（以平均數為中心）", mean)
   lev("W50（以中位數為中心）", median)
   # 截尾平均數：只用第 10 到第 90 百分位數之間的值，和 Stata 的 robvar 相同
   lev("W10（以截尾平均數為中心）", function(x) { q <- quantile(x, c(.1, .9), type = 2); mean(x[x >= q[1] & x <= q[2]]) })
-
-  say("獨立樣本 t 檢定")
-  one <- function(v) { n <- length(v); se <- sd(v) / sqrt(n); q <- qt(.975, n - 1) * se; c(n = n, mean = mean(v), se = se, sd = sd(v), lower = mean(v) - q, upper = mean(v) + q) }
-  tab(rbind(t(sapply(split(d$pi, d$fdisc), one)), "合併" = one(d$pi)))
-  r <- t.test(pi ~ fdisc, data = d, var.equal = TRUE)
-  cat("平均數差異（無揭露 - 有揭露）= ", n4(-diff(r$estimate)), "  標準誤 = ", n4(r$stderr), "  95% CI [", n4(r$conf.int[1]), ", ", n4(r$conf.int[2]), "]\n", sep = "")
-  cat("t(", r$parameter, ") = ", n4(r$statistic), "  雙尾 ", pe(r$p.value), "\n", sep = "")
-  cat("單尾：無揭露 < 有揭露，", pe(pt(r$statistic, r$parameter)), "；無揭露 > 有揭露，", pe(pt(r$statistic, r$parameter, lower.tail = FALSE)), "\n", sep = "")
-
-  say("Cohen's d")
-  n <- table(d$disc); k <- sqrt(1 / n[[1]] + 1 / n[[2]]); tv <- unname(r$statistic); v <- unname(r$parameter)
-  nc <- function(p) uniroot(function(l) pt(tv, v, ncp = l) - p, c(tv - 10, tv + 10))$root
-  cat("d = ", n4(tv * k), "  95% CI [", n4(nc(.975) * k), ", ", n4(nc(.025) * k), "]\n", sep = "")
 
   say("各組的平均數、標準差與人數")
   for (k in c("平均數", "標準差", "人數")) {

@@ -131,7 +131,7 @@ do rm11.do</pre>
 <script src="../core.js?v=202612231200"></script>
 <script>
 const T = [["07", "實驗設計", "rm07.xlsx", "", "拔靴法約需 10 分鐘，畫面沒有動靜是正常的。"], ["10", "資料清理與描述統計", "rm_raw.xlsx、rm_clean.xlsx"], ["11", "t 檢定、變異數分析與共變數分析", "rm_clean.xlsx"], ["12", "相關與多元迴歸", "rm_clean.xlsx"], ["13", "探索性與驗證性因素分析", "rm_efa.xlsx、rm_clean.xlsx"], ["14", "中介效果", "rm_clean.xlsx"], ["15", "調節效果", "rm_clean.xlsx"], ["16", "結構方程模型", "rm_clean.xlsx", "最後的拔靴法需要幾分鐘。"], ["17", "多層次模型", "rm17.xlsx"], ["18", "統合分析", "rm18.xlsx", "", "Stata 要 16 以上的版本。"], ["19", "質化資料編碼與一致性", "rm19.xlsx"], ["20", "次級資料的文本分析", "rm20.xlsx"]];
-const V = { R: "202612292300", do: "202612292300" }, msg = document.getElementById("msg"), code = {};
+const V = { R: "202701012330", do: "202701012330" }, msg = document.getElementById("msg"), code = {};
 // 每個主題各有一個 R 檔（rm07.R、rm10.R）和 Stata 檔（rm10.do）；x 兩種軟體都顯示，y 只有 Stata 顯示
 const draw = (id, k) => { document.getElementById(id).innerHTML = T.map(([n, t, f, x, y]) => `<div class="kw"><b>主題 ${+n}　${t}</b><p class="soft">需要 ${f}。${x || ""}${k === "do" && y || ""}</p><div class="row"><a class="btn" href="./rm${n}.${k}?v=${V[k]}" download="rm${n}.${k}">下載 rm${n}.${k}</a><button type="button" data-f="rm${n}.${k}">複製指令</button></div><details data-f="rm${n}.${k}"><summary>查看指令</summary><pre></pre></details></div>`).join(""); };
 draw("listR", "R"); draw("list", "do");

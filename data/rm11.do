@@ -20,9 +20,15 @@ label values prod pt
 save "rm_clean.dta", replace
 
 display "=== 主題 11 組間差異比較 ==="
-robvar pi, by(disc)
-ttest pi, by(disc)
+display "=== Welch's t 檢定：看這個結果 ==="
+ttest pi, by(disc) unequal
+display "=== Cohen's d ==="
 esize twosample pi, by(disc) cohensd
+display "=== 一般的獨立樣本 t 檢定：變異數相同時才適用，只供對照 ==="
+ttest pi, by(disc)
+display "=== Levene 檢定：只供參考，不用來選擇 t 檢定（看 W0） ==="
+robvar pi, by(disc)
+display "=== 各組描述統計與變異數分析 ==="
 tabulate disc prod, summarize(pi)
 anova pi disc##prod
 estat esize
