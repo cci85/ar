@@ -50,9 +50,17 @@ ${RULES(b && b < miss)}
 
   const norm = x => String(x || "").toLowerCase().replace(/[\s.,，。、;；:：()（）&]/g, ""), same = r => norm(r.ref);
   function reset() { S.rows = null; S.full = null; S.out = []; S.chk = [{}, {}]; S.ca = 0; }   // 順序改變時，核實的結果要重來
+  // 看最後一批回覆的最後一行，判斷要輸入「繼續」，還是用補漏 Prompt：[要不要補漏, 說明]
+  function ending(got) {
+    const x = strip(S.raw || ""), m = [...x.matchAll(/(待續[，,、\s]*已完成|共)\s*(\d+)\s*[筆篇]/g)].pop(), after = m ? x.slice(m.index + m[0].length) : "";
+    if (!m || after.split("\n").some(l => l.split("；").length > 4)) return [true, "最後沒有看到「待續」或「共 N 筆」，可能中途斷掉。請先在 NotebookLM 輸入「繼續」；沒有新的文獻，再用補漏 Prompt。"];
+    const k = +m[2], lost = k > got ? `NotebookLM 寫的是 ${k} 筆，這裡只讀到 ${got} 篇，可能有一批忘了貼，請先回去找。` : "";
+    if (/^待續/.test(m[1])) return [false, lost + "NotebookLM 還沒寫完，請輸入「繼續」，再把回覆貼在最後面。"];
+    return [true, lost + (k ? `NotebookLM 已經寫完，但是篇數不夠。${lost ? "找不到的話，" : ""}請用補漏 Prompt。` : "NotebookLM 說沒有漏掉的文獻。請核對來源清單的篇數，有些檔案可能沒有成功上傳。")];
+  }
   function count() {
-    const L = S.nlm || [], n = int("n"); $("got").hidden = !L.length; if (!L.length) return; const d = n == null ? 0 : n - L.length;
-    $("cnt").textContent = n == null ? `已經讀到 ${L.length} 篇` : `已經讀到 ${L.length}／${n} 篇`; $("cntS").textContent = n == null ? "請填寫筆記本裡有幾篇文獻。" : d > 0 ? `還少 ${d} 篇。NotebookLM 還沒寫完，就輸入「繼續」；已經寫完卻少了，再用補漏 Prompt。` : d < 0 ? "讀到的比填寫的多，請確認篇數，或刪除重複的文獻。" : "全部都讀到了。"; $("fillR").hidden = d <= 0;
+    const L = S.nlm || [], n = int("n"); $("got").hidden = !L.length; if (!L.length) return; const d = n == null ? 0 : n - L.length, E = ending(L.length);
+    $("cnt").textContent = n == null ? `已經讀到 ${L.length} 篇` : `已經讀到 ${L.length}／${n} 篇`; $("cntS").textContent = n == null ? "請填寫筆記本裡有幾篇文獻。" : d > 0 ? `還少 ${d} 篇。${E[1]}` : d < 0 ? "讀到的比填寫的多，請確認篇數，或刪除重複的文獻。" : "全部都讀到了。"; $("fillR").hidden = d <= 0 || !E[0];
     const by = {}; L.forEach((r, k) => { (by[same(r)] = by[same(r)] || []).push(k); }); S.ok2 = S.ok2 || [];
     const D = Object.entries(by).filter(([k, v]) => v.length > 1 && !S.ok2.includes(k + v.length)); $("dupBox").hidden = !D.length;
     $("dup").replaceChildren(...D.flatMap(([k, v]) => [...v.map(x => el("li", {}, el("div", {}, L[x].ref, el("div", { className: "soft" }, L[x].f)), el("div", {}, el("button", { type: "button", className: "plain", onclick: () => { S.del = (S.del || []).concat(id(L[x])); S.nlm.splice(x, 1); reset(); S.done = false; save(); msg("e5"); count(); } }, "刪除")))), el("li", {}, el("span", {}), el("button", { type: "button", className: "plain", onclick: () => { S.ok2.push(k + v.length); save(); count(); } }, "是不同的文獻，都保留"))]));
@@ -66,7 +74,7 @@ ${RULES(b && b < miss)}
     const raw = $("paste").value, r = AR.parseTable(strip(raw)), has = new Set(S.del || []), L = (r.rows || []).filter(x => { const k = id(x); if (has.has(k)) return false; has.add(k); return true; }), was = S.nlm || [];
     const keep = was.every((x, k) => L[k] && JSON.stringify(x) === JSON.stringify(L[k])); if (!keep) reset(); S.rows = null; S.full = null; S.nlm = L; S.raw = raw; S.done = false; save();
     wrong = r.isPrompt ? "貼上的內容包含 Prompt。請只貼 NotebookLM 的回覆。" : r.bad.length ? `「${r.bad[0][0]}」這一行有 ${r.bad[0][1]} 欄，應該是 7 欄${r.bad.length > 1 ? `；共有 ${r.bad.length} 行有問題` : ""}。請在空格裡直接修改，或請 NotebookLM 重新整理這一篇。` : !blank(raw) && !L.length ? "讀不到文獻，請確認是否整段複製。" : "";
-    msg("e2", wrong || (/共\s*0\s*筆/.test(raw) && int("n") > L.length ? "NotebookLM 找不到漏掉的文獻。請確認來源清單的篇數，有些檔案可能沒有成功上傳。" : "")); msg("e5"); count();
+    msg("e2", wrong || ""); msg("e5"); count();
   }
   $("paste").oninput = readAll;
   let sure = "", armed = 0;
