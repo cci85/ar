@@ -117,7 +117,8 @@ const AR = (() => {
   // 表格：儲存格一律跳脫
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const tableHtml = (H, R) => `<table><thead><tr>${H.map(h => `<th style="font-weight:bold">${esc(h)}</th>`).join("")}</tr></thead><tbody>${R.map(r => `<tr>${r.map(c => `<td class="l">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const valOf = (r, k) => k === "ref" && r.key ? "★ " + r.ref : r[k] || "";   // ★ 是採用的 key paper
   const colsOf = R => COLS.filter(([k]) => k !== "ti" || R.some(r => r.ti));   // 舊資料沒有篇名，就不列這一欄
-  const cmpTable = d => { const R = (d.cmp || {}).rows || [], H = colsOf(R); return tableHtml(H.map(c => c[1]), R.map(r => H.map(([k]) => r[k]))); };
-  return { COLS, colsOf, parseTable, parseConc, parseHyp, tableHtml, cmpTable, parseKw, aiLinks, load, save, clear, download, read, copy, parseQuiz, parseResult };
+  const cmpTable = d => { const R = (d.cmp || {}).rows || [], H = colsOf(R); return tableHtml(H.map(c => c[1]), R.map(r => H.map(([k]) => valOf(r, k)))); };
+  return { COLS, colsOf, valOf, parseTable, parseConc, parseHyp, tableHtml, cmpTable, parseKw, aiLinks, load, save, clear, download, read, copy, parseQuiz, parseResult };
 })();

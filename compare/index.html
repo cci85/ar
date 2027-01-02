@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>第4步 文獻比較表｜學術研究工具箱</title>
+<title>第4步 文獻分析表｜學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../style.css?v=202612290200">
+<link rel="stylesheet" href="../style.css?v=202701021600">
 </head>
 <body>
 <nav class="back"><a href="../">← 回學術研究工具箱</a></nav>
 <main class="narrow">
-  <h1>第4步　文獻比較表</h1>
-  <ol class="stages" id="stages" style="grid-template-columns:repeat(3,minmax(0,1fr))"><li>1 AI 整理</li><li>2 核實 2 篇</li><li>3 比較表</li></ol>
+  <h1>第4步　文獻分析表</h1>
+  <ol class="stages" id="stages" style="grid-template-columns:repeat(3,minmax(0,1fr))"><li>1 AI 整理</li><li>2 文獻分析表</li><li>3 Key paper</li></ol>
   <div id="app">
   <section class="card" data-stage="0">
     <h2 tabindex="-1">請 NotebookLM 整理全部文獻</h2>
@@ -39,7 +39,7 @@
       <p class="err" id="e4b" aria-live="polite"></p>
       <div id="dupBox" hidden><p class="note">下面的文獻，作者和年份相同。請確認是不是同一篇，重複的請刪除。</p><ul class="review" id="dup"></ul></div>
       <div id="tiBox" hidden>
-        <h3>補上篇名</h3>
+        <h3>補上篇名（選用）</h3>
         <p class="soft" id="tiN"></p>
         <button type="button" id="cpT2">複製補篇名 Prompt</button>
         <label class="fld" for="tiPaste">把篇名的回覆貼在這裡</label><textarea class="short" id="tiPaste" placeholder="1；篇名；"></textarea>
@@ -49,42 +49,62 @@
       <details><summary>查看已經讀到的文獻</summary><ol class="do gap" id="refs"></ol><div class="row"><button type="button" id="clr">全部清除，重新貼上</button></div></details>
     </div>
     <p class="err" id="e5" aria-live="polite"></p>
-    <div class="row between"><span></span><button type="button" class="main" id="x1">開始核實</button></div>
+    <div class="row between"><span></span><button type="button" class="main" id="x1">下一步：看文獻分析表</button></div>
     <details id="see"><summary>查看 Prompt</summary><pre id="pre"></pre></details>
   </section>
 
   <section class="card" data-stage="1" hidden>
-    <h2 tabindex="-1">隨機抽 2 篇，用原文核實</h2>
-    <p class="soft">每篇核實研究對象、依變數和主要發現，每項一句原文。打不開全文時，可以換一篇。</p>
-    <div id="rowPick"></div>
-    <h3>① 複製 Prompt，請 NotebookLM 抄出原文</h3>
-    <button type="button" class="main" id="cpV">複製 Prompt</button>
-    <p class="err" id="eV" aria-live="polite"></p>
-    <h3><label for="ver">② 把回覆貼回來</label></h3>
-    <textarea class="short" id="ver" placeholder="1；研究對象；原文句子；頁碼；"></textarea>
-    <p class="err" id="eV2" aria-live="polite"></p>
-    <div id="cf" hidden></div>
-    <p class="err" id="e3" aria-live="polite"></p>
-    <div class="row between"><button type="button" id="cb">上一步</button><button type="button" class="main" id="cx">產生比較表</button></div>
-    <details><summary>查看 Prompt</summary><pre id="preV"></pre></details>
+    <h2 tabindex="-1">完整的文獻分析表</h2>
+    <p class="note" id="vnote"></p>
+    <p class="soft">和研究不相關的文獻，按「不列入」。拿不準時，先看摘要再決定。</p>
+    <div class="scroll tall" id="tb" tabindex="0" role="region" aria-label="文獻分析表"></div>
+    <p class="err" id="e4" aria-live="polite"></p>
+    <div class="row"><button type="button" id="cpT">複製表格</button></div>
+    <div id="outBox" hidden><h3>不列入的文獻</h3><p class="soft">這些文獻不會進入後面的步驟。請在 NotebookLM 的來源清單也取消勾選，避免之後查證時用到。</p><ul class="review" id="outL"></ul></div>
+    <h3>怎麼看這張表</h3>
+    <ul class="do"><li><b>共識：</b>由上往下看「主要發現」，哪些結果一樣？</li><li><b>矛盾：</b>哪些結果相反？對照「研究對象」，看看可能的原因。</li><li><b>不足：</b>哪些變數關係、中介或調節變數還沒有人研究？</li></ul>
+    <details id="prac"><summary>練習核實：隨機抽 2 篇，對照原文（選用）</summary>
+      <p class="soft gap">練習確認 AI 整理得對不對。每篇看研究對象、依變數和主要發現，每項一句原文。沒做也可以到下一步。</p>
+      <div id="rowPick"></div>
+      <h3>① 複製 Prompt，請 NotebookLM 抄出原文</h3>
+      <button type="button" id="cpV">複製 Prompt</button>
+      <p class="err" id="eV" aria-live="polite"></p>
+      <details><summary>查看 Prompt</summary><pre id="preV"></pre></details>
+      <h3><label for="ver">② 把回覆貼回來</label></h3>
+      <textarea class="short" id="ver" placeholder="1；研究對象；原文句子；頁碼；"></textarea>
+      <p class="err" id="eV2" aria-live="polite"></p>
+      <div id="cf" hidden></div>
+    </details>
+    <div class="row between"><button type="button" id="b2">上一步：AI 整理</button><button type="button" class="main" id="x2">下一步：挑 key paper</button></div>
   </section>
 
   <section class="card" data-stage="2" hidden>
-    <h2 tabindex="-1">我的文獻比較表</h2>
-    <p class="note" id="vnote"></p>
-    <p class="soft">和研究不相關的文獻，按「不列入」。拿不準時，先看摘要再決定。</p>
-    <div class="scroll" id="tb" tabindex="0" role="region" aria-label="文獻比較表"></div>
-    <div id="outBox" hidden><h3>不列入的文獻</h3><p class="soft">這些文獻不會進入第5步。請在 NotebookLM 的來源清單也取消勾選，避免之後查證時用到。</p><ul class="review" id="outL"></ul></div>
-    <h3>怎麼看這張表</h3>
-    <ul class="do"><li><b>共識：</b>由上往下看「主要發現」，哪些結果一樣？</li><li><b>矛盾：</b>哪些結果相反？對照「研究對象」，看看可能的原因。</li><li><b>不足：</b>哪些變數關係、中介或調節變數還沒有人研究？</li></ul>
-    <p class="err" id="e4" aria-live="polite"></p>
-    <div class="row between"><button type="button" id="b3">回到核實</button><span class="row"><button type="button" id="cpT">複製表格</button><button type="button" class="main" id="done">下一步：文獻結論</button></span></div>
+    <h2 tabindex="-1">請 AI 挑出 key paper，並說明原因</h2>
+    <p class="soft">Key paper 是對您的研究最有用的文獻，要優先精讀。</p>
+    <h3>① 填寫研究問題和篇數</h3>
+    <label class="fld" for="rq">我的研究問題</label><textarea class="short" id="rq"></textarea>
+    <label class="fld" for="kn">要挑幾篇？</label><input type="text" inputmode="numeric" id="kn" maxlength="2" autocomplete="off" style="max-width:160px">
+    <p class="soft">建議 5 到 10 篇。</p>
+    <h3>② 複製 Prompt，貼到 NotebookLM 的同一個對話</h3>
+    <button type="button" class="main" id="cpK">複製 Prompt</button>
+    <p class="err" id="eK" aria-live="polite"></p>
+    <h3><label for="kp">③ 把回覆貼回來</label></h3>
+    <textarea class="short" id="kp" placeholder="1；篇名；直接相關；原因；"></textarea>
+    <p class="err" id="eK2" aria-live="polite"></p>
+    <div id="kbox" hidden>
+      <h3>④ 看原因，決定要不要採用</h3>
+      <p class="soft">NotebookLM 只看得到您上傳的文獻，不知道被引用幾次。它挑的是對這個研究有用的，不一定是這個領域最有名的。</p>
+      <div id="kl"></div>
+    </div>
+    <div class="row between"><button type="button" id="b3">上一步：文獻分析表</button><span></span></div>
+    <details><summary>查看 Prompt</summary><pre id="preK"></pre></details>
   </section>
   </div>
 </main>
-<script src="../core.js?v=202701020330"></script>
-<script src="./compare.js?v=202701020330"></script>
-<script src="../folder.js?v=202701020330"></script>
+<script src="../core.js?v=202701021600"></script>
+<script src="../steps.js?v=202701021600"></script>
+<script src="./compare.js?v=202701021600"></script>
+<script src="../folder.js?v=202701021600"></script>
 <script src="../newver.js"></script>
 </body>
 </html>

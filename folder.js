@@ -5,7 +5,7 @@
 // 4. 下載的 Word 研究紀錄與研究架構圖，連結資料夾後同時存一份進去。
 // 用法：<script src="../folder.js"></script>，放在頁面程式之後、newver.js 之前。
 const Folder = (() => {
-  const NAME = "學術研究紀錄.md", SYNC = "ar-folder-v1", V = "202701020330";
+  const NAME = "學術研究紀錄.md", SYNC = "ar-folder-v1", V = "202701021600";
   const HAS = typeof window.showDirectoryPicker === "function";
   const base = new URL(".", document.currentScript.src).href, HOME = !document.querySelector("nav.back");
   let dir = null, state = HAS ? "load" : "no", rec = null, note = "", timer = 0, first = true, chain = Promise.resolve();
@@ -41,7 +41,7 @@ const Folder = (() => {
     await script("frame.js", () => typeof Frame !== "undefined"); await script("record.js", () => typeof Record !== "undefined");
     const cell = x => String(x == null ? "" : x).replace(/\|/g, "\\|").replace(/\s*\n\s*/g, "<br>").trim(), out = [];
     const { B, T, F } = await Record.blocks(d, false);
-    const st = [["選題", "topic", ["raw", "raw2"]], ["關鍵字", "keywords", ["raw"]], ["文獻與 Zotero", "lit", []], ["文獻比較表", "cmp", ["raw"]], ["文獻結論", "conc", ["raw"]], ["假說推導", "hyp", ["raw"]]];
+    const st = [["選題", "topic", ["raw", "raw2"]], ["關鍵字", "keywords", ["raw"]], ["文獻與 Zotero", "lit", []], ["文獻分析表", "cmp", ["raw"]], ["文獻結論", "conc", ["raw"]], ["假說推導", "hyp", ["raw"]]];
     B.forEach(b => {
       if (b.t === "h0") out.push("# 學術研究紀錄", "最後更新：" + when(stamp), "本檔由學術研究工具箱自動產生，內容會隨進度更新，請不要直接修改。自己的筆記請另外存檔。", "## 進度", st.map(([n, k], i) => `- 第${i + 1}步 ${n}：${(d[k] || {}).done ? "已完成" : d[k] ? "進行中" : "未開始"}`).concat([["研究方法設計", "method"], ["實驗設計", "exp"], ["問卷設計", "survey"], ["抽樣說明", "sampling"], ["選擇分析方法", "plan"], ["緒論寫作", "intro"], ["結果寫作", "result"], ["討論寫作", "disc"], ["引用核對", "cite"]].filter(x => d[x[1]]).map(([n, k]) => `- ${n}：${d[k].done ? "已完成" : d[k].ready ? (k === "exp" ? "待補人數" : "待預試") : "進行中"}`)).join("\n"));
       else if (b.t === "h1") out.push("## " + b.x);

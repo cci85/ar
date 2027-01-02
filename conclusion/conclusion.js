@@ -2,7 +2,7 @@
 (() => {
   const $ = id => document.getElementById(id), blank = t => !String(t || "").trim();
   const all = AR.load(), T = all.topic || {}, K = all.keywords || {};
-  if (!((all.cmp || {}).rows || []).length || !all.cmp.done) { $("need").hidden = false; $("app").hidden = true; $("stages").hidden = true; return; }
+  if (!((all.cmp || {}).rows || []).length) { $("need").hidden = false; $("app").hidden = true; $("stages").hidden = true; return; }
   const S = all.conc = Object.assign({ stage: 0, mine: null }, all.conc), save = () => AR.save(all), mine = () => S.mine || {};
   const rq0 = ((T.result || {}).rq || K.rq || "").trim();
   const msg = (id, t, ok) => { $(id).textContent = t || ""; $(id).classList.toggle("ok", !!ok); };
@@ -75,7 +75,7 @@
     S.done = true; save(); return true;
   }
   $("dl").onclick = async () => { if (!check()) return; try { await Record.download(); msg("e4", "已下載 Word 研究紀錄。", true); } catch (e) { msg("e4", "無法產生 Word 檔，請換一個瀏覽器再試。"); } };
-  $("done").onclick = () => { if (check()) location.href = "../hypothesis/"; };
+  Steps.check = () => S.stage < 3 ? "還沒確認研究問題。" : check() ? "" : $("e4").textContent;
   if (S.stage > 1 && !S.res) S.stage = 1; if (S.stage && !S.mine) S.stage = 0;
   go(S.stage, true);
 })();

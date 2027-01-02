@@ -6,7 +6,7 @@
 <title>學術研究工具箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css?v=202612290200">
+<link rel="stylesheet" href="./style.css?v=202701021600">
 </head>
 <body>
 <main>
@@ -19,7 +19,7 @@
     <li><span class="no">1</span><h3>選題</h3><a class="tool" href="./topic/"><strong>寫出暫定的研究問題</strong><span>認識研究架構，回答 5 題選擇題，再由 AI 補問。</span><em id="st1">未開始</em></a></li>
     <li><span class="no">2</span><h3>關鍵字</h3><a class="tool" href="./keywords/"><strong>產生檢索字串</strong><span>用研究問題找出中英文關鍵字，並試著搜尋。</span><em id="st2">未開始</em></a></li>
     <li><span class="no">3</span><h3>文獻與 Zotero</h3><a class="tool" href="./literature/"><strong>搜尋、挑選、存入 Zotero</strong><span>學會用 Zotero，並判斷哪些文獻要留下。</span><em id="st3">未開始</em></a></li>
-    <li><span class="no">4</span><h3>文獻比較表</h3><a class="tool" href="./compare/"><strong>整理每篇文獻</strong><span>請 NotebookLM 分批整理，再隨機抽 2 篇核實。</span><em id="st4">未開始</em></a></li>
+    <li><span class="no">4</span><h3>文獻分析表</h3><a class="tool" href="./compare/"><strong>整理每篇文獻</strong><span>請 NotebookLM 整理全部文獻，再挑出 key paper 並說明原因。</span><em id="st4">未開始</em></a></li>
     <li><span class="no">5</span><h3>文獻結論</h3><a class="tool" href="./conclusion/"><strong>確認研究問題</strong><span>找出共識、矛盾與不足，再維持或修改研究問題。</span><em id="st5">未開始</em></a></li>
     <li><span class="no">6</span><h3>假說推導</h3><a class="tool" href="./hypothesis/"><strong>把箭頭寫成假說</strong><span>先寫出假說與理由，再請 NotebookLM 檢查。</span><em id="st6">未開始</em></a></li>
   </ol>
@@ -52,10 +52,10 @@
   </section>
   <footer>本網站不會上傳您的資料，也不直接使用 AI；需要 AI 的步驟，由網站產生 Prompt，再由您貼到自己的 AI 對話中。</footer>
 </main>
-<script src="./core.js?v=202701020330"></script>
+<script src="./core.js?v=202701021600"></script>
 <script src="./frame.js?v=202612231200"></script>
 <script src="./docx-report.js?v=202612231200"></script>
-<script src="./record.js?v=202701020330"></script>
+<script src="./record.js?v=202701021600"></script>
 <script>
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { $("msg").textContent = t; $("msg").classList.toggle("ok", !!ok); };
@@ -81,7 +81,7 @@ function show() {
   const last = s.map(x => x !== NO).lastIndexOf(true); $("resume").hidden = last < 0; if (last < 0) return;
   const at = s[last] === "已完成" && last < 5 ? last + 1 : last;   // 最後做到的那一步完成了，就接下一步
   $("resumeGo").href = ["./topic/", "./keywords/", "./literature/", "./compare/", "./conclusion/", "./hypothesis/"][at];
-  $("resumeText").textContent = c.done ? "確認後的研究問題：" + c.rq : t.done && t.result ? "暫定的研究問題：" + t.result.rq : `第${at + 1}步 ${["選題", "關鍵字", "文獻與 Zotero", "文獻比較表", "文獻結論", "假說推導"][at]}：${s[at]}`;
+  $("resumeText").textContent = c.done ? "確認後的研究問題：" + c.rq : t.done && t.result ? "暫定的研究問題：" + t.result.rq : `第${at + 1}步 ${["選題", "關鍵字", "文獻與 Zotero", "文獻分析表", "文獻結論", "假說推導"][at]}：${s[at]}`;
 }
 $("rec").onclick = async () => { const d = AR.load(); if (!(d.topic || {}).done && !["method", "exp", "survey", "sampling", "plan", "intro", "result", "disc", "cite"].some(k => (d[k] || {}).done || (d[k] || {}).ready)) return say("完成第1步，或「研究設計」「資料分析」「論文寫作」的任一頁，或「引用核對」之後，才有研究紀錄可以下載。"); try { await Record.download(); say("已下載 Word 研究紀錄。", true); } catch (e) { say("無法產生 Word 檔，請換一個瀏覽器再試。"); } };
 $("dl").onclick = () => { if (!Object.keys(AR.load()).length) return say("目前還沒有進度可以下載。"); AR.download(); say("已下載進度檔。", true); };
@@ -94,7 +94,7 @@ $("clr").onclick = async () => {
 };
 show(); window.addEventListener("pageshow", show);
 </script>
-<script src="./folder.js?v=202701020330"></script>
+<script src="./folder.js?v=202701021600"></script>
 <script src="./newver.js"></script>
 </body>
 </html>

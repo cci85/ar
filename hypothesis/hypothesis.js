@@ -147,7 +147,7 @@ ${S.h.map((h, i) => `H${i + 1}：${h.t.trim()}\n理論：${h.th.trim()}\n文獻�
     S.done = true; save(); return true;
   }
   $("dl").onclick = async () => { if (!check()) return; try { await Record.download(); msg("e4", "已下載 Word 研究紀錄。", true); } catch (e) { msg("e4", "無法產生 Word 檔，請換一個瀏覽器再試。"); } };
-  $("done").onclick = () => { if (check()) location.href = "../"; };
+  Steps.check = () => S.stage < 3 ? "還沒寫推導段落。" : check() ? "" : $("e4").textContent;
   if (S.stage > 1 && !S.res) S.stage = 1; if (S.stage && S.h.some(h => !h.ok)) S.stage = 0;
   go(S.stage, true);
 })();

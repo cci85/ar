@@ -99,11 +99,9 @@
   $("kf").onsubmit = e => { e.preventDefault(); const v = $("kw").value.trim(); if (v && !S.kws.includes(v)) S.kws.push(v); $("kw").value = ""; save(); kws(); };
   function draw1() { $("how").open = !S.items.length; form(); list(); kws(); $("nbN").textContent = name; $("nlm").checked = !!S.nlm; msg("e2"); }
   $("nlm").onchange = () => { S.nlm = $("nlm").checked; save(); msg("e2"); };
-  $("done").onclick = () => {
-    const z = S.items.filter(i => i.keep === 0 && !i.z).length;
-    if (z) return msg("e2", `還有 ${z} 篇留下的文獻沒有勾選「已存進 Zotero」。`);
-    if (!S.nlm) { msg("e2", "請先把文獻放進 NotebookLM，再勾選「已經全部放進 NotebookLM」。"); return $("nlm").focus(); }
-    S.done = true; save(); location.href = "../compare/";
+  Steps.check = () => {
+    const z = S.items.filter(i => i.keep === 0 && !i.z).length; if (!S.nlm) return "還沒勾選「已經全部放進 NotebookLM」。"; if (z) return `還有 ${z} 篇留下的文獻沒有勾選「已存進 Zotero」。`;
+    S.done = true; save(); return "";
   };
   go(S.stage ? 1 : 0, true);
 })();

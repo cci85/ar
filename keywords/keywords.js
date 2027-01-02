@@ -84,6 +84,6 @@ ${news().length ? `\n我在搜尋時發現的用語：${news().join("；")}。�
   $("cpFix").onclick = async () => { const ok = await AR.copy(fixPrompt()); msg("e3", ok ? "已複製，請到 AI 貼上。" : "無法自動複製，請再試一次。", ok); };
   $("goFix").onclick = () => { const raw = $("paste2").value; if (take(raw, "e3")) { S.raw = raw; go(1); msg("e3", "已更新，請再搜尋一次。", true); } };
   $("back1").onclick = () => go(0);
-  $("done").onclick = () => { if (S.fb !== "ok") return msg("e3", S.fb ? "請先調整關鍵字，直到找得到相關文獻。" : "請先試著搜尋，再選擇結果如何。"); S.done = true; save(); location.href = "../literature/"; };
+  Steps.check = () => { if (S.fb !== "ok") return S.fb ? "請先調整關鍵字，直到找得到相關文獻。" : "請先試著搜尋，再選擇結果如何。"; S.done = true; save(); return ""; };
   go(S.stage && S.res ? 1 : 0, true);
 })();

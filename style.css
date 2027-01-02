@@ -162,3 +162,14 @@ select{font:inherit;font-size:16px;width:100%;color:var(--ink);background:var(--
 .folder .warn{color:var(--warn);font-weight:700}
 .folder.home{margin:0 0 28px;padding:14px 18px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
 .phase~.tool+.tool{margin-top:10px}
+.path ol{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.path a{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;padding:8px 4px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--ink-soft);font-size:14px;line-height:1.4;text-align:center;text-decoration:none}
+main.narrow .path a{color:var(--ink-soft)}
+.path a:hover{border-color:var(--accent)}
+.path a>span:first-child{font-weight:700}
+main.narrow .path .ok>span:first-child{color:var(--accent-strong)}
+main.narrow .path .now{border:2px solid var(--accent);color:var(--ink);font-weight:700}
+.foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:640px){.path ol{grid-template-columns:repeat(3,minmax(0,1fr))}.path a{font-size:13px}}
+.tall{max-height:70vh;overflow:auto}
+.tall th{position:sticky;top:0;z-index:1}
